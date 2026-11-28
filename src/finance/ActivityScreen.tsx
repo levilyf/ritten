@@ -6,6 +6,7 @@ import { matchesTransactionSearch, type TransactionInput } from '../domain/trans
 import { openDatabase } from '../database/client';
 import { listTransactions } from '../database/transactions';
 import { CenteredState, Screen } from '../ui/primitives';
+import { BottomTabBar } from '../navigation/NavigationShell';
 
 type Filter = 'all' | 'expense' | 'income' | 'transfer';
 
@@ -19,7 +20,7 @@ function transactionGlyph(transaction: TransactionInput) {
   return '↗';
 }
 
-export function ActivityScreen({ ownerUserId, onBack, onSelect }: { ownerUserId: string; onBack?: () => void; onSelect?: (transaction: TransactionInput) => void }) {
+export function ActivityScreen({ ownerUserId, onBack, onSelect, onTabChange }: { ownerUserId: string; onBack?: () => void; onSelect?: (transaction: TransactionInput) => void; onTabChange?: (tab: import('../navigation/routes').Tab) => void }) {
   const [transactions, setTransactions] = useState<TransactionInput[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
@@ -60,6 +61,7 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect }: { ownerUserId:
         </Pressable>)}
       </View>)}</View>}
     </ScrollView>
+    <BottomTabBar activeTab="activity" onTabChange={onTabChange} />
   </Screen>;
 }
 
