@@ -2,13 +2,13 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, radii, spacing, typography } from '../design/tokens';
 import { Field, PrimaryButton, Screen } from '../ui/primitives';
-import type { AuthSession } from './contracts';
+import type { AuthAdapter, AuthSession } from './contracts';
 import { testAuthAdapter } from './testAdapter';
 import { normalizeEmail, validateEmail, validatePassword } from './validation';
 
 type Mode = 'login' | 'signup';
 
-export function AuthScreen({ mode = 'login', onSuccess, onForgotPassword, onSwitchMode }: { mode?: Mode; onSuccess?: (session: AuthSession) => void; onForgotPassword?: () => void; onSwitchMode?: () => void }) {
+export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSuccess, onForgotPassword, onSwitchMode }: { mode?: Mode; adapter?: AuthAdapter; onSuccess?: (session: AuthSession) => void; onForgotPassword?: () => void; onSwitchMode?: () => void }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -23,15 +23,15 @@ export function AuthScreen({ mode = 'login', onSuccess, onForgotPassword, onSwit
     setLoading(true); setError(null);
     try {
       const session = isLogin
-        ? await testAuthAdapter.signIn({ email: normalizeEmail(email), password })
-        : { user: await testAuthAdapter.signUp({ email: normalizeEmail(email), password }), expiresAt: new Date(Date.now() + 3600000).toISOString() };
+        ? await adapter.signIn({ email: normalizeEmail(email), password })
+        : { user: await adapter.signUp({ email: normalizeEmail(email), password }), expiresAt: new Date(Date.now() + 3600000).toISOString() };
       onSuccess?.(session);
     } catch { setError('Authentication failed. Try again.'); }
     finally { setLoading(false); }
   }
   async function google() {
     setLoading(true); setError(null);
-    try { onSuccess?.(await testAuthAdapter.signInWithGoogle()); }
+    try { onSuccess?.(await adapter.signInWithGoogle()); }
     catch { setError('Google sign-in failed. Try again.'); }
     finally { setLoading(false); }
   }
