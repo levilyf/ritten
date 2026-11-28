@@ -25,7 +25,7 @@ export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSucces
       if (isLogin) {
         onSuccess?.(await adapter.signIn({ email: normalizeEmail(email), password }));
       } else {
-        await adapter.signUp({ email: normalizeEmail(email), password });
+        await adapter.signUp({ email: normalizeEmail(email), password, name: name.trim() });
         onVerificationRequired?.(normalizeEmail(email));
       }
     } catch { setError('Authentication failed. Try again.'); }
