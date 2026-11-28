@@ -1,6 +1,6 @@
 import type { SQLiteDatabase } from 'expo-sqlite';
 
-export const DATABASE_VERSION = 6;
+export const DATABASE_VERSION = 7;
 
 const migrations: Record<number, string[]> = {
   1: [
@@ -27,6 +27,10 @@ const migrations: Record<number, string[]> = {
   6: [
     `ALTER TABLE transactions ADD COLUMN category_id TEXT`,
     `CREATE INDEX IF NOT EXISTS transactions_category_idx ON transactions(owner_user_id, category_id, status)`,
+  ],
+  7: [
+    `CREATE TABLE IF NOT EXISTS savings_goals (id TEXT PRIMARY KEY NOT NULL, owner_user_id TEXT NOT NULL, name TEXT NOT NULL, target_amount_minor INTEGER NOT NULL, saved_amount_minor INTEGER NOT NULL DEFAULT 0, currency TEXT NOT NULL, target_date TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)`,
+    `CREATE INDEX IF NOT EXISTS savings_goals_owner_idx ON savings_goals(owner_user_id, created_at)`,
   ],
 };
 
