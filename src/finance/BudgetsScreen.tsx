@@ -8,8 +8,9 @@ import { listBudgets, type StoredBudget } from '../database/budgets';
 import { listTransactions } from '../database/transactions';
 import { openDatabase } from '../database/client';
 import { CenteredState, Screen } from '../ui/primitives';
+import { BottomTabBar } from '../navigation/NavigationShell';
 
-export function BudgetsScreen({ ownerUserId, onBack, onSelect }: { ownerUserId: string; onBack?: () => void; onSelect?: (budget: StoredBudget) => void }) {
+export function BudgetsScreen({ ownerUserId, onBack, onSelect, onTabChange }: { ownerUserId: string; onBack?: () => void; onSelect?: (budget: StoredBudget) => void; onTabChange?: (tab: import('../navigation/routes').Tab) => void }) {
   const [budgets, setBudgets] = useState<StoredBudget[] | null>(null);
   const [transactions, setTransactions] = useState<TransactionInput[] | null>(null);
   useEffect(() => {
@@ -53,6 +54,7 @@ export function BudgetsScreen({ ownerUserId, onBack, onSelect }: { ownerUserId: 
         </View>
       </> : <CenteredState title="No budgets yet" description="Create a budget to start tracking your spending." />}
     </ScrollView>
+    <BottomTabBar activeTab="budgets" onTabChange={onTabChange} />
   </Screen>;
 }
 const styles=StyleSheet.create({
