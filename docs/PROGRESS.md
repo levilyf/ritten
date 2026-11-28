@@ -69,3 +69,17 @@ Continue P3-07 Activity cleanup and category detail. Then verify budget-period c
 - Budget and pending-review actions on Home are wired to existing app routes.
 - Commits: `e90eded` (Home chart ranges), `1769803` (Activity visual pass), plus earlier Home commits `c7cfcd0` and `9c402ed`.
 - Validation still pending. No successful local typecheck/test/APK build has been run in this environment, and GitHub workflow queries have not returned runs. Treat the current UI as implementation-in-progress, not visually signed off.
+
+
+### 2026-11-28 — reference UI implementation pass
+- Reworked login and sign-up layout toward the supplied black Scout reference: compact wordmark, form hierarchy, outlined Google action, and a name field on sign-up.
+- Added adapter injection for authentication and routed sign-up into a dedicated email verification screen instead of manufacturing a signed-in session after registration.
+- Rebuilt onboarding presentation with a centered avatar placeholder, progress indicator, and reference-style spacing.
+- Rebuilt Budgets around a monthly summary card and category budget rows using stored budget data and confirmed spending.
+- Added a development-only social feed preview card; the sample post is not shown in production builds.
+- Added persistent savings goals and contributions with a new SQLite migration and a Savings screen, connected to Home's New goal action.
+- Added pending transaction review with explicit Approve and Ignore actions, connected to Home's review card.
+- Extracted a reusable bottom tab bar and restored it on Activity and Budgets screens.
+- GitHub CI passed on commit `b8928bcec76436506ed24ae07451debdc9ab6ccb` (typecheck, lint, unit tests, Expo dependency diagnostics).
+- Android debug APK workflow for the same commit is still running. Native device layout review and visual comparison against the supplied screenshot remain pending.
+- Important limitation: the current social feed sample is development-only; friend discovery/profile, production post storage, and real post media are not yet implemented. Google OAuth and email verification still require configured provider redirect settings and a real device-flow check.
