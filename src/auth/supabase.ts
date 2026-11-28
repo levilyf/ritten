@@ -11,8 +11,8 @@ if ((url && !key) || (!url && key)) throw new Error('Supabase URL and publishabl
 
 export function createSupabaseAuthAdapter(client: SupabaseClient): AuthAdapter {
   return {
-    async signUp({ email, password }) {
-      const { data, error } = await client.auth.signUp({ email, password });
+    async signUp({ email, password, name }) {
+      const { data, error } = await client.auth.signUp({ email, password, options: { data: name ? { display_name: name.trim() } : {} } });
       if (error) throw error;
       if (!data.user) throw new Error('Sign-up returned no user');
       return user(data.user);
