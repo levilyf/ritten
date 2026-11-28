@@ -36,7 +36,7 @@ function TrendChart({ values }: { values: number[] }) {
   </View>;
 }
 
-export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts, onExport, onReviewPending, onSetBudget, onViewActivity }: {
+export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts, onExport, onReviewPending, onSetBudget, onViewActivity, onNewGoal }: {
   ownerUserId: string;
   onAddExpense?: () => void;
   onAddAccount?: () => void;
@@ -45,6 +45,7 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
   onReviewPending?: () => void;
   onSetBudget?: () => void;
   onViewActivity?: () => void;
+  onNewGoal?: () => void;
 }) {
   const [transactions, setTransactions] = useState<TransactionInput[] | null>(null);
   const [balanceMinor, setBalanceMinor] = useState(0);
@@ -135,8 +136,8 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
       <View style={styles.actions}>
         <QuickAction glyph="＋" label="Add expense" onPress={onAddExpense} />
         <QuickAction glyph="▤" label="Set budget" onPress={onSetBudget} />
-        <QuickAction glyph="◉" label="Accounts" onPress={onAccounts} />
-        <QuickAction glyph="···" label="More" onPress={onExport} />
+        <QuickAction glyph="◉" label="New goal" onPress={onNewGoal} />
+        <QuickAction glyph="···" label="View more" onPress={onViewActivity} />
       </View>
 
       <View style={styles.sectionRow}><Text style={styles.section}>Recent activity</Text><Pressable onPress={onViewActivity}><Text style={styles.viewAll}>View all ›</Text></Pressable></View>
