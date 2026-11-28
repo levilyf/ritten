@@ -8,7 +8,7 @@ import { normalizeEmail, validateEmail, validatePassword } from './validation';
 
 type Mode = 'login' | 'signup';
 
-export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSuccess, onForgotPassword, onSwitchMode }: { mode?: Mode; adapter?: AuthAdapter; onSuccess?: (session: AuthSession) => void; onForgotPassword?: () => void; onSwitchMode?: () => void }) {
+export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSuccess, onForgotPassword, onSwitchMode, onVerificationRequired }: { mode?: Mode; adapter?: AuthAdapter; onSuccess?: (session: AuthSession) => void; onForgotPassword?: () => void; onSwitchMode?: () => void; onVerificationRequired?: (email: string) => void }) {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,10 +22,12 @@ export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSucces
     if (emailError || passwordError) return setError(emailError ?? passwordError);
     setLoading(true); setError(null);
     try {
-      const session = isLogin
-        ? await adapter.signIn({ email: normalizeEmail(email), password })
-        : { user: await adapter.signUp({ email: normalizeEmail(email), password }), expiresAt: new Date(Date.now() + 3600000).toISOString() };
-      onSuccess?.(session);
+      if (isLogin) {
+        onSuccess?.(await adapter.signIn({ email: normalizeEmail(email), password }));
+      } else {
+        await adapter.signUp({ email: normalizeEmail(email), password });
+        onVerificationRequired?.(normalizeEmail(email));
+      }
     } catch { setError('Authentication failed. Try again.'); }
     finally { setLoading(false); }
   }
