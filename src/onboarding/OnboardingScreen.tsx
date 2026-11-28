@@ -36,7 +36,7 @@ export function OnboardingScreen({ onComplete, availability = testUsernameAvaila
       {current === 'currency' ? <Field autoCapitalize="characters" label="Currency" onChangeText={value=>setProfile({...profile,currency:value})} value={profile.currency} /> : null}
       {current === 'account' ? <Field label="Account name" onChangeText={value=>setProfile({...profile,accountName:value})} placeholder="e.g. Main account" value={profile.accountName} /> : null}
       {current === 'privacy' ? <Text style={styles.privacy}>Scout never shares transactions, balances, or detected records without a separate action from you.</Text> : null}
-      {current === 'complete' ? <Text style={styles.summary}>{profile.displayName} · @{profile.username} · {profile.currency.toUpperCase()}{profile.accountName ? ` · ${profile.accountName}` : ''}</Text> : null}
+      {current === 'complete' ? <Text style={styles.summary}>{profile.displayName} · @{profile.username} · {profile.currency.toUpperCase()}{profile.accountName ? ' · ' + profile.accountName : ''}</Text> : null}
       {current === 'privacy' ? <Pressable onPress={()=>setProfile({...profile,privacyAcknowledged:true})} style={styles.privacyAction}><Text style={styles.privacyActionText}>{profile.privacyAcknowledged?'✓  Privacy acknowledged':'Keep my data private'}</Text></Pressable> : null}
       {error ? <Text accessibilityRole="alert" style={styles.error}>{error}</Text> : null}
       <PrimaryButton onPress={continueStep}>{current === 'account' ? 'Skip for now' : 'Continue'}</PrimaryButton>
