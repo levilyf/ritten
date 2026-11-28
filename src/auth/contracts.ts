@@ -10,7 +10,7 @@ export type AuthSession = {
 };
 
 export interface AuthAdapter {
-  signUp(input: { email: string; password: string }): Promise<AuthUser>;
+  signUp(input: { email: string; password: string; name?: string }): Promise<AuthUser>;
   signIn(input: { email: string; password: string }): Promise<AuthSession>;
   signInWithGoogle(): Promise<AuthSession>;
   verifyIdentity(): Promise<AuthUser>;
