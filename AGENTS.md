@@ -10,7 +10,7 @@ At the beginning of every session, read these files in order:
 4. docs/PROGRESS.md — previous work and exact next action.
 5. docs/AGENT_WORKFLOW.md — session, implementation, testing, and reporting process.
 6. README.md — repository overview.
-7. Relevant detailed specifications before changing that area: PRODUCT_SPEC, PRIVACY_MODEL, ARCHITECTURE, DESIGN_SYSTEM, UI_REFERENCE_SPEC, BUILD_PLAN.
+7. Relevant detailed specifications before changing that area: PRODUCT_SPEC, PRIVACY_MODEL, ARCHITECTURE, DESIGN_SYSTEM, UI_REFERENCE_SPEC, the matching file in docs/screens/, and BUILD_PLAN.
 
 Do not ask the owner what to do next when the backlog contains an unblocked task. Do not ask the owner to repeat decisions already recorded.
 
@@ -52,7 +52,8 @@ Ask the owner only for decisions listed as approval gates in docs/DECISIONS.md o
 
 ## UI guardrails
 
-- Read docs/UI_REFERENCE_SPEC.md and docs/DESIGN_SYSTEM.md before UI work.
+- Read docs/UI_REFERENCE_SPEC.md, docs/DESIGN_SYSTEM.md, and docs/screens/README.md before UI work.
+- Before implementing or modifying a reference screen, read its matching numbered specification in docs/screens/ (01–15). Treat its control-by-control behavior, state handling, privacy constraints, and acceptance checklist as mandatory.
 - Follow the 15-screen reference as the visual target.
 - Use the approved dark, minimal, monochrome visual language. Functional status colors are allowed only to communicate meaning.
 - Do not introduce decorative green/indigo brand accents, gradients, neon, glassmorphism, or generic template dashboards.
