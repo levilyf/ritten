@@ -821,3 +821,28 @@ The canonical source image was attached in the owner's conversation and is 1434 
 
 Do not create a substitute, screenshot of a screenshot, or reconstructed approximation and call it the original. If the file is absent, request that the owner add the original PNG at that exact path. The written specification remains binding, but image-based pixel comparison is blocked until the canonical asset is available.
 
+
+
+## 12. Detailed screen-by-screen specifications
+
+The 15 reference screens each have a dedicated implementation contract under `docs/screens/`. Read `docs/screens/README.md` first, then the matching numbered file before implementing or modifying a screen. These specifications define visible hierarchy, every control and interaction, data/calculation rules, privacy constraints, loading/empty/error/offline states, navigation, accessibility and acceptance checks.
+
+| # | Screen | Detailed specification |
+|---|---|---|
+| 01 | Welcome / Login | [docs/screens/01-login.md](./screens/01-login.md) |
+| 02 | Sign Up | [docs/screens/02-sign-up.md](./screens/02-sign-up.md) |
+| 03 | Email Verification | [docs/screens/03-email-verification.md](./screens/03-email-verification.md) |
+| 04 | Profile Onboarding | [docs/screens/04-profile-onboarding.md](./screens/04-profile-onboarding.md) |
+| 05 | Password Recovery | [docs/screens/05-password-recovery.md](./screens/05-password-recovery.md) |
+| 06 | Home / Dashboard | [docs/screens/06-home-dashboard.md](./screens/06-home-dashboard.md) |
+| 07 | Transaction Approval | [docs/screens/07-transaction-approval.md](./screens/07-transaction-approval.md) |
+| 08 | Activity / Transactions | [docs/screens/08-activity.md](./screens/08-activity.md) |
+| 09 | Budgets | [docs/screens/09-budgets.md](./screens/09-budgets.md) |
+| 10 | Savings / Goals | [docs/screens/10-savings-goals.md](./screens/10-savings-goals.md) |
+| 11 | Social Feed | [docs/screens/11-social-feed.md](./screens/11-social-feed.md) |
+| 12 | Friend Profile | [docs/screens/12-friend-profile.md](./screens/12-friend-profile.md) |
+| 13 | Settings | [docs/screens/13-settings.md](./screens/13-settings.md) |
+| 14 | Support / Help | [docs/screens/14-support-help.md](./screens/14-support-help.md) |
+| 15 | Account Management | [docs/screens/15-account-management.md](./screens/15-account-management.md) |
+
+A screen is not considered implemented merely because its static layout exists. Follow the matching screen's interaction and acceptance checklist. If an individual screen document conflicts with an accepted product/privacy decision, the accepted decision wins and the discrepancy must be recorded rather than silently ignored.
