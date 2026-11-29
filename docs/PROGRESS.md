@@ -83,3 +83,14 @@ Continue P3-07 Activity cleanup and category detail. Then verify budget-period c
 - GitHub CI passed on commit `b8928bcec76436506ed24ae07451debdc9ab6ccb` (typecheck, lint, unit tests, Expo dependency diagnostics).
 - Android debug APK workflow for the same commit is still running. Native device layout review and visual comparison against the supplied screenshot remain pending.
 - Important limitation: the current social feed sample is development-only; friend discovery/profile, production post storage, and real post media are not yet implemented. Google OAuth and email verification still require configured provider redirect settings and a real device-flow check.
+
+
+### 2026-11-29 — detailed screen specification pack
+- Created `docs/screens/README.md` plus 15 dedicated screen contracts covering every phone in the owner's 1434 × 1536 reference board.
+- Each screen file documents its reference position, route/tab context, visual hierarchy, every visible control and its behavior, data and calculation rules, validation, navigation, loading/empty/error/offline states, accessibility, and acceptance checklist.
+- Added explicit privacy guardrails to Friend Profile: spending/savings aggregates shown in the mockup are not public by default and require exact owner-authorized sharing.
+- Documented transaction approval idempotency and the rule that dismissing the review screen never approves a candidate.
+- Documented budget/savings calculation rules and called out inconsistent illustrative screenshot figures so agents must calculate from stored data rather than hardcode them.
+- Updated `AGENTS.md` to require the matching per-screen file before UI implementation.
+- Updated `docs/UI_REFERENCE_SPEC.md` with links to all 15 screen files.
+- Documentation only. No app source code changed and no visual implementation or screenshot comparison was performed in this task.
