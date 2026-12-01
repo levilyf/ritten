@@ -11,8 +11,8 @@
 - Centered circular avatar with initial/photo.
 - Display name (reference: `rohan`) and username (reference: `@rohan`) centered.
 - Three compact metric columns beneath identity.
-- Full-width relationship action button (reference label `Follow`).
-- Two content tabs: `Activity` and `Goals`, with active underline.
+- Full-width mutual-friend action button with states: Add Friend, Requested, Accept Request, Friends, and Add Friend after removal.
+- Purchase posts section showing only posts explicitly shared with the viewer. Do not expose private Goals or transaction activity.
 - Vertical list of the user's posts/content below; each row has avatar, name, content summary and overflow menu.
 - Bottom five-tab navigation with Social selected.
 
@@ -26,7 +26,7 @@ The reference illustrates `128 Posts`, `12.4K Spent`, and `₹45K Saved`. Those 
 |---|---|---|
 | Back chevron/system back | Tap/back | Return to prior social screen and preserve feed position. |
 | Avatar/name | Tap | No action unless a separate avatar viewer is intentionally supported. |
-| Follow/relationship button | Tap | Execute the approved friend relationship state machine. Label changes based on actual state: Follow/Requested/Friends or approved terminology. The final mutual-friend vs follower model is open; do not hardcode a follower-only backend model. |
+| Friend button | Tap | Execute the mutual-friend state machine: Add Friend, Requested, Accept Request, Friends. Both users must accept before friendship exists. Support cancel/reject/remove/block. |
 | Activity tab | Tap | Show only posts/activity the profile owner explicitly shared with this viewer. |
 | Goals tab | Tap | Show only goals explicitly shared with this viewer; otherwise show a private/unavailable state, never private goal amounts. |
 | Post row | Tap | Open post detail with exact authorized fields. |
@@ -78,6 +78,6 @@ The reference illustrates `128 Posts`, `12.4K Spent`, and `₹45K Saved`. Those 
 
 - [ ] Avatar, identity, metrics area, relationship action, tabs, content list and tab bar match.
 - [ ] Private financial metrics are hidden unless explicitly shared.
-- [ ] Relationship state uses approved model; no accidental duplicate requests.
+- [ ] Mutual-friend state uses Add Friend / Requested / Accept Request / Friends; no follower model or duplicate requests.
 - [ ] Block/report and private/deleted states are safe.
 - [ ] Only viewer-authorized posts/goals are visible.
