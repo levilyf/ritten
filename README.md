@@ -44,7 +44,7 @@ Then read the relevant detailed specs:
 - Product requirements and visual direction are documented.
 - Production authentication, finance engine, transaction persistence, sync, and social backend must be verified in code before being described as implemented.
 - No real financial data or sensitive integrations are approved for development.
-- The next agent task is P3-07: Activity cleanup and category detail, followed by budget and finance test cleanup in docs/EXECUTION_BACKLOG.md.
+- The next agent task is P3-07: persist transaction merchant/description fields and complete Activity search/detail behavior, followed by budget and finance test cleanup in `docs/EXECUTION_BACKLOG.md`.
 
 ## Core principles
 
@@ -57,6 +57,23 @@ Then read the relevant detailed specs:
 
 ## Development
 
-No package manager, lockfile, CI, or build scripts currently exist. Recreate the minimal Expo foundation only after documenting compatibility choices; do not claim builds pass until commands run.
+Requires Node.js 22, pnpm 10, and Java 17 plus Android SDK for local APK builds.
+
+```bash
+pnpm install --frozen-lockfile
+pnpm start
+pnpm android
+```
+
+Verification commands:
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm dlx expo-doctor
+```
+
+GitHub Actions also builds a debug Android APK on each main-branch push. Native device UI, SQLite runtime, share-sheet, and visual-reference checks still require an Android device or emulator.
 
 This is not a production-ready financial application. Do not connect real bank accounts, ingest real financial messages, or use real personal financial data during development.

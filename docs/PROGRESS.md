@@ -1,5 +1,16 @@
 # Scout Agent Progress
 
+## 2026-12-01 — P3-07 category detail and CI recovery
+- Completed Activity category-detail flow with confirmed newest-first transactions, current-month and all-time totals scoped by category kind and currency, and loading, empty, error, retry, and back states.
+- Added tested category period/total rules in `src/domain/categories.ts`; pending, ignored, transfer, other-currency, and unsafe totals are excluded.
+- Prevented nested category activation from also opening transaction detail and improved Activity row announcements.
+- Fixed the failing CI baseline by restoring missing Home category imports/styles and installing required `expo-font` peer dependency.
+- Commits: `d077524` (CI dependency/typecheck recovery), `a40c20d` (category detail flow).
+- Checks: `pnpm typecheck` passed; `pnpm lint` passed; `pnpm test` passed (21 files, 60 tests); `pnpm dlx expo-doctor` passed 20/20; CI run `46593562403` passed; Android APK run `46593562197` passed.
+- `pnpm format:check` remains unavailable because Prettier is not installed. `adb devices` found no device/emulator, so runtime UI and SQLite checks remain unverified.
+- Reference PNG now exists but is 1212 × 1298, not the required canonical 1434 × 1536 source. Pixel comparison and visual sign-off remain blocked.
+- Exact next task: continue P3-07 by persisting merchant/description with an additive migration and wiring manual entry, edit, detail, search, and Activity labels.
+
 ## 2026-12-01 — Activity UI correction
 - Updated `src/finance/ActivityScreen.tsx` to match the documented Activity behavior more closely: newest-first ordering is fixed, the header control opens/closes search, and only confirmed transactions appear in the default activity list.
 - Removed pending/ignored status labels from the confirmed list; those records remain in the dedicated review flow.
@@ -14,24 +25,25 @@
 - Authentication UI, Supabase adapter/session work, onboarding, SQLite, accounts, categories, transactions, Home, Activity, Budgets, and CSV export are partially implemented.
 - P3-05 transaction domain/repository partial; native runtime tests remain.
 - P3-06 forms/detail/edit/delete partial.
-- P3-07 Activity search now matches stored transaction type, amount, date, category/account IDs, and currency; category detail remains.
+- P3-07 Activity search matches stored transaction type, amount, date, category/account IDs, and currency. Category detail now shows confirmed newest-first transactions and currency/kind-scoped current-month and all-time totals; merchant/description persistence remains.
 - P3-08 Home chart/time filters and full reference widgets remain.
 - P3-09 weekly/monthly period-aware budget calculation added with tests; runtime validation remains.
 - P3-10 CSV export/share implemented; Android share-sheet validation remains.
 - P3-11 pure aggregate, transaction search, and budget-period tests expanded; native persistence tests remain.
-- Last recorded local checks: `pnpm test` 19 files / 48 tests passed; `pnpm typecheck` passed; Expo Doctor 20/20 passed (from prior agent session, not rerun in this session).
-- Fresh GitHub Actions workflows added for CI and debug APK build. First run status not yet verified.
+- Latest local checks: `pnpm test` 21 files / 60 tests passed; `pnpm typecheck` passed; `pnpm lint` passed; Expo Doctor 20/20 passed.
+- GitHub Actions CI and debug Android APK builds pass for commit `a40c20d`; native runtime UI remains unverified.
 
 ## Current task
 
-Continue P3-07 Activity cleanup and category detail. Then verify budget-period changes through GitHub Actions and complete P3-11 pure edge-case tests.
+Continue P3-07 Activity merchant/description persistence and search/detail wiring. Then rerun CI, Android APK validation, and P3-11 pure edge-case checks.
 
 ## Blockers
 
-- Android emulator/device not available in the prior agent session; native UI, share sheet, and SQLite runtime validation remain unverified.
+- Android emulator/device not available; debug APK build passes, but native UI, share sheet, and SQLite runtime validation remain unverified.
 - Supabase Auth Free is selected for identity only. Google OAuth/dashboard configuration, JWT verification at Cloudflare, free limits, billing requirements, and production readiness remain to be verified.
 - Cloudflare service selection and sync conflict policy require an architecture decision before backend implementation.
-- Native SQLite runtime tests unavailable in the prior agent session.
+- Native SQLite runtime tests unavailable in this environment.
+- Reference PNG dimensions differ from the canonical source, blocking exact viewport-matched visual comparison.
 - Transaction detection source and sensitive permissions remain unapproved.
 
 ## Session log
