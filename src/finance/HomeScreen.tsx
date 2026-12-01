@@ -5,6 +5,7 @@ import { formatMoney } from '../domain/money';
 import type { TransactionInput } from '../domain/transactions';
 import { accountOpeningTotal } from '../database/accounts';
 import { confirmedBalanceDelta, listTransactions } from '../database/transactions';
+import { listCategories, type Category } from '../database/categories';
 import { openDatabase } from '../database/client';
 import { CenteredState, Screen } from '../ui/primitives';
 import { AppIcon, categoryIconName, type IconName } from '../ui/Icon';
@@ -195,6 +196,7 @@ const styles = StyleSheet.create({
   quickIcon: { alignItems: 'center', backgroundColor: colors.elevated, borderRadius: 14, height: 48, justifyContent: 'center', width: 48 },
   quickLabel: { color: colors.secondaryText, fontSize: 10, marginTop: 6, textAlign: 'center' },
   sectionRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
+  viewAllRow: { alignItems: 'center', flexDirection: 'row', gap: 2 },
   viewAll: { color: colors.secondaryText, ...typography.metadata },
   transaction: { alignItems: 'center', borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', minHeight: 60 },
   transactionIcon: { alignItems: 'center', backgroundColor: colors.elevated, borderRadius: 22, height: 42, justifyContent: 'center', width: 42 },
