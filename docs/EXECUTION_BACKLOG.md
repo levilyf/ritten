@@ -106,4 +106,4 @@ Update this file after every task. Include commit/PR reference and actual test r
 
 ## Current next task
 
-Start with **P0-01 Repository audit**. Do not jump to feature implementation before the audit and architecture boundaries are understood.
+Continue **P3-07 Activity**: implement the missing category detail flow, then run CI and Android validation. The original 15-screen reference PNG is required before visual sign-off.
