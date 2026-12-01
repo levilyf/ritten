@@ -78,8 +78,26 @@ export function LaunchLoading() {
 
 export function LoopingLoader({ size = 26 }: { size?: number }) {
   const rotation = useRef(new Animated.Value(0)).current;
+  const [reduceMotion, setReduceMotion] = useState(false);
 
   useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (mounted) setReduceMotion(enabled);
+    }).catch(() => undefined);
+    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => {
+      mounted = false;
+      subscription.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) {
+      rotation.stopAnimation();
+      rotation.setValue(0);
+      return;
+    }
     const animation = Animated.loop(Animated.timing(rotation, {
       toValue: 1,
       duration: 850,
@@ -88,7 +106,7 @@ export function LoopingLoader({ size = 26 }: { size?: number }) {
     }));
     animation.start();
     return () => animation.stop();
-  }, [rotation]);
+  }, [rotation, reduceMotion]);
 
   const rotate = rotation.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '360deg'] });
 
@@ -184,7 +202,7 @@ const styles = StyleSheet.create({
   launch: { alignItems: 'center', backgroundColor: colors.background, flex: 1, justifyContent: 'center', gap: spacing.xs },
   wordmark: { color: colors.primaryText, fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
   tagline: { color: colors.mutedText, fontSize: 9, letterSpacing: 2, marginBottom: spacing.xxl },
-  skeleton: { backgroundColor: '#1B1B1B', overflow: 'hidden' },
+  skeleton: { backgroundColor: colors.elevated, overflow: 'hidden' },
   shimmer: {
     backgroundColor: 'rgba(255,255,255,0.11)',
     height: '100%',
@@ -199,7 +217,7 @@ const styles = StyleSheet.create({
     borderRightColor: colors.primaryText,
     borderTopColor: colors.primaryText,
   },
-  screenSkeleton: { flex: 1, gap: spacing.lg, paddingHorizontal: spacing.md, paddingTop: spacing.md },
+  screenSkeleton: { flex: 1, gap: spacing.lg, paddingTop: spacing.md },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   headerCopy: { flex: 1, gap: spacing.xs },
   balanceCard: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radii.lg, borderWidth: 1, gap: spacing.md, padding: spacing.lg },
