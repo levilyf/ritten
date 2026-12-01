@@ -69,7 +69,7 @@ The reference illustrates `128 Posts`, `12.4K Spent`, and `₹45K Saved`. Those 
 
 - Identity name and username announced together.
 - Relationship button announces current state.
-- Activity/Goals tabs expose selected state.
+- Friend action and purchase-post section expose clear semantic labels and relationship state.
 - Metric labels explain exactly what is shared and period/currency.
 - Avoid color-only relationship states.
 
