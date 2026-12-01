@@ -1,5 +1,14 @@
 # Scout Agent Progress
 
+## 2026-12-01 — P1-10 loading and motion foundation
+- Added `src/ui/loading.tsx` with reusable shimmer skeleton blocks, Home/Activity/Budgets screen skeleton layouts, a continuously rotating loader, and a branded launch loading state.
+- Replaced the shared centered loading indicator with Scout's looping loader and wired screen-specific skeletons into Home, Activity, and Budgets.
+- Wired the app's session-hydration route to show the branded launch state instead of rendering a blank screen.
+- Updated: `App.tsx`, `src/ui/loading.tsx`, `src/ui/primitives.tsx`, `src/finance/HomeScreen.tsx`, `src/finance/ActivityScreen.tsx`, `src/finance/BudgetsScreen.tsx`.
+- Commits: `42db130`, `4c4c3c0`, `0c1ead7`, `070aadbd`, `c8f45c1`, `9edca92`, `1adb083`.
+- Checks: not yet run in this session. Android runtime and reduced-motion behavior remain unverified.
+- Exact next task: run CI/typecheck/tests and Android APK workflow; fix any failures before extending skeletons to Savings and Social.
+
 ## 2026-12-01 — P3-07 category detail and CI recovery
 - Completed Activity category-detail flow with confirmed newest-first transactions, current-month and all-time totals scoped by category kind and currency, and loading, empty, error, retry, and back states.
 - Added tested category period/total rules in `src/domain/categories.ts`; pending, ignored, transfer, other-currency, and unsafe totals are excluded.
