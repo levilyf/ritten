@@ -3,13 +3,14 @@ import type { ReactNode } from 'react';
 import { colors, typography } from '../design/tokens';
 import type { Tab } from './routes';
 import { Screen } from '../ui/primitives';
+import { AppIcon, type IconName } from '../ui/Icon';
 
-const items: { key: Tab; label: string; glyph: string }[] = [
-  { key: 'home', label: 'Home', glyph: '⌂' },
-  { key: 'activity', label: 'Activity', glyph: '▤' },
-  { key: 'social', label: 'Social', glyph: '♧' },
-  { key: 'budgets', label: 'Budgets', glyph: '▣' },
-  { key: 'profile', label: 'Profile', glyph: '●' },
+const items: { key: Tab; label: string; icon: IconName }[] = [
+  { key: 'home', label: 'Home', icon: 'home' },
+  { key: 'activity', label: 'Activity', icon: 'activity' },
+  { key: 'social', label: 'Social', icon: 'users' },
+  { key: 'budgets', label: 'Budgets', icon: 'pie-chart' },
+  { key: 'profile', label: 'Profile', icon: 'user' },
 ];
 
 export function BottomTabBar({ activeTab, onTabChange }: { activeTab: Tab; onTabChange?: (tab: Tab) => void }) {
@@ -17,7 +18,7 @@ export function BottomTabBar({ activeTab, onTabChange }: { activeTab: Tab; onTab
     {items.map(item => {
       const selected=item.key===activeTab;
       return <Pressable key={item.key} accessibilityRole="tab" accessibilityState={{selected}} accessibilityLabel={item.label} onPress={()=>onTabChange?.(item.key)} style={styles.tab}>
-        <Text style={[styles.glyph,selected&&styles.selected]}>{item.glyph}</Text>
+        <AppIcon name={item.icon} size={20} color={selected ? colors.primaryText : colors.mutedText} />
         <Text style={[styles.label,selected&&styles.selected]}>{item.label}</Text>
       </Pressable>;
     })}
@@ -35,7 +36,6 @@ const styles=StyleSheet.create({
  content:{flex:1},
  tabBar:{alignItems:'center',backgroundColor:colors.background,borderTopColor:colors.border,borderTopWidth:StyleSheet.hairlineWidth,flexDirection:'row',justifyContent:'space-around',minHeight:62,paddingBottom:4,paddingTop:5},
  tab:{alignItems:'center',flex:1,gap:2,justifyContent:'center',minHeight:52},
- glyph:{color:colors.mutedText,fontSize:20,lineHeight:24},
  label:{color:colors.mutedText,...typography.metadata,fontSize:10},
  selected:{color:colors.primaryText},
 });
