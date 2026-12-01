@@ -3,7 +3,7 @@
 **Reference position:** Row 3, column 1.  
 **Route contract:** `/social`.  
 **Tab:** Social (selected).  
-**Purpose:** Show posts people intentionally publish to an audience. This is a social feed, not a transaction feed.
+**Purpose:** A purchase-first feed of user-authored purchase posts that friends explicitly share with the viewer. This is not a transaction feed and must never mirror private transactions automatically.
 
 ## Visual composition
 
@@ -22,7 +22,7 @@ The screenshot's post and image are a visual fixture. Do not ship fabricated rea
 
 | Element | Interaction | Required result |
 |---|---|---|
-| Create (+) | Tap | Open post composer. Composer must require explicit audience and field selection before publish. |
+| Create (+) | Tap | Open post composer. Composer must require explicit audience and field selection before publish. The initial post type is a purchase post. |
 | Avatar/name/username | Tap | Open author's profile, subject to profile visibility and block rules. |
 | Overflow menu | Tap | Show actions allowed for viewer/author: hide, report, block, edit/delete own post. Do not show author-only actions to viewers. |
 | Post media | Tap | Open media viewer/post detail; preserve image aspect ratio and allow back. |
@@ -38,7 +38,7 @@ The screenshot's post and image are a visual fixture. Do not ship fabricated rea
 - Transaction confirmation and post publication are separate, explicit actions.
 - Composer must let author select exact fields (e.g. caption, image, category, amount) and exact audience.
 - Preview must show exactly what recipients will see before publishing.
-- Default audience is private/no publication until selected. Do not preselect a broad audience.
+- Default audience is private/no publication until selected. Do not preselect a broad audience. Mutual friendship alone does not make a post visible.
 - Do not include balances, account identifiers, full transaction histories, raw SMS/notification text, hidden metadata or location unless separately approved and explicitly selected.
 - If amount is displayed, it must be the exact amount the author selected to share. Never infer it from a linked transaction without preview.
 - Friendship alone does not make private posts or financial fields visible.
@@ -46,7 +46,7 @@ The screenshot's post and image are a visual fixture. Do not ship fabricated rea
 
 ## Feed behavior and data
 
-- Sort by the approved feed ordering (newest-first unless product decision changes it).
+- Show purchase posts only in the initial Social feed. Do not mix in automatically detected transactions, budgets, account activity, savings metrics, or generic finance events.\n- Only include posts whose author explicitly selected the current viewer or an audience containing them.\n- Sort newest-first.
 - Each post is authorized server-side for the current viewer.
 - Hide/block/report state is enforced on feed fetch, not merely hidden client-side.
 - Media loads with placeholder/skeleton and graceful failure.
@@ -58,7 +58,7 @@ The screenshot's post and image are a visual fixture. Do not ship fabricated rea
 
 - Loading feed.
 - Populated feed.
-- Empty feed with clear next action (discover/follow/add friend or create a post only when supported).
+- Empty feed with clear next action (find people by username, send/accept friend requests, or create a purchase post only when supported).
 - Media loading/failure.
 - Like/comment mutation pending.
 - Offline cached feed with stale indicator where meaningful.
