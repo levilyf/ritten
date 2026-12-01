@@ -7,6 +7,7 @@ import { accountOpeningTotal } from '../database/accounts';
 import { confirmedBalanceDelta, listTransactions } from '../database/transactions';
 import { openDatabase } from '../database/client';
 import { CenteredState, Screen } from '../ui/primitives';
+import { AppIcon, categoryIconName, type IconName } from '../ui/Icon';
 
 type Range = '1D' | '1W' | '1M' | '3M' | '1Y';
 
@@ -109,13 +110,13 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <Text style={styles.wordmark}>scout.</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Export your data" onPress={onExport} style={styles.bell}><Text style={styles.bellGlyph}>♧</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel="Export your data" onPress={onExport} style={styles.bell}><AppIcon name="download" size={19} color={colors.primaryText} /></Pressable>
       </View>
 
       <View style={styles.balanceBlock}>
         <View style={styles.balanceLabelRow}>
           <Text style={styles.balanceLabel}>YOUR BALANCE</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={showBalance ? 'Hide balance' : 'Show balance'} onPress={() => setShowBalance((value) => !value)}><Text style={styles.eye}>{showBalance ? '◉' : '◎'}</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={showBalance ? 'Hide balance' : 'Show balance'} onPress={() => setShowBalance((value) => !value)}><AppIcon name={showBalance ? "eye" : "eye-off"} size={17} color={colors.secondaryText} /></Pressable>
         </View>
         <Text style={styles.balance}>{showBalance ? formatMoney({ amountMinor: balanceMinor as never, currency: 'INR' }) : '₹ ••••••'}</Text>
         <Text style={[styles.trend, trend !== null && trend <= 0 ? styles.positive : styles.muted]}>{trend === null ? 'Confirmed balance' : `${trend > 0 ? '↑' : '↓'} ${Math.abs(trend)}% spending vs last month`}</Text>
@@ -127,22 +128,22 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
       </View>
 
       {pending.length > 0 ? <Pressable accessibilityRole="button" onPress={onReviewPending} style={styles.reviewCard}>
-        <View style={styles.reviewIcon}><Text style={styles.reviewGlyph}>▣</Text></View>
+        <View style={styles.reviewIcon}><AppIcon name="clipboard" size={19} color={colors.primaryText} /></View>
         <View style={styles.reviewCopy}><Text style={styles.reviewTitle}>Review {pending.length} transaction{pending.length === 1 ? '' : 's'}</Text><Text style={styles.reviewDescription}>These expenses need your approval.</Text></View>
-        <Text style={styles.arrow}>›</Text>
+        <AppIcon name="chevron-right" size={19} color={colors.secondaryText} />
       </Pressable> : null}
 
       <Text style={styles.section}>Quick actions</Text>
       <View style={styles.actions}>
-        <QuickAction glyph="＋" label="Add expense" onPress={onAddExpense} />
-        <QuickAction glyph="▤" label="Set budget" onPress={onSetBudget} />
-        <QuickAction glyph="◉" label="New goal" onPress={onNewGoal} />
-        <QuickAction glyph="···" label="View more" onPress={onViewActivity} />
+        <QuickAction icon="plus" label="Add expense" onPress={onAddExpense} />
+        <QuickAction icon="pie-chart" label="Set budget" onPress={onSetBudget} />
+        <QuickAction icon="target" label="New goal" onPress={onNewGoal} />
+        <QuickAction icon="more-horizontal" label="View more" onPress={onViewActivity} />
       </View>
 
       <View style={styles.sectionRow}><Text style={styles.section}>Recent activity</Text><Pressable onPress={onViewActivity}><Text style={styles.viewAll}>View all ›</Text></Pressable></View>
       {recent.length ? recent.map((transaction) => <Pressable key={transaction.id} onPress={onViewActivity} style={styles.transaction}>
-        <View style={styles.transactionIcon}><Text style={styles.transactionGlyph}>{transaction.type === 'income' ? '↙' : transaction.type === 'transfer' ? '⇄' : '↗'}</Text></View>
+        <View style={styles.transactionIcon}><AppIcon name={transaction.type === "income" ? "trending-down" : transaction.type === "transfer" ? "repeat" : categoryIconName(transaction.categoryId)} size={18} color={colors.primaryText} /></View>
         <View style={styles.transactionCopy}><Text style={styles.transactionName}>{transaction.categoryId ?? transaction.type}</Text><Text style={styles.transactionDate}>{new Date(transaction.occurredAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</Text></View>
         <Text style={[styles.transactionAmount, transaction.type === 'income' && styles.positive]}>{transaction.type === 'expense' ? '−' : transaction.type === 'income' ? '+' : ''}{formatMoney(transaction.money)}</Text>
       </Pressable>) : <Text style={styles.empty}>Your confirmed activity will appear here.</Text>}
@@ -154,9 +155,9 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
   </Screen>;
 }
 
-function QuickAction({ glyph, label, onPress }: { glyph: string; label: string; onPress?: () => void }) {
+function QuickAction({ icon, label, onPress }: { icon: IconName; label: string; onPress?: () => void }) {
   return <Pressable accessibilityRole="button" onPress={onPress} style={styles.quickAction}>
-    <View style={styles.quickIcon}><Text style={styles.quickGlyph}>{glyph}</Text></View>
+    <View style={styles.quickIcon}><AppIcon name={icon} size={20} color={colors.primaryText} /></View>
     <Text style={styles.quickLabel}>{label}</Text>
   </Pressable>;
 }
@@ -167,11 +168,9 @@ const styles = StyleSheet.create({
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between', marginBottom: 26 },
   wordmark: { color: colors.primaryText, fontSize: 22, fontWeight: '700', letterSpacing: -0.8 },
   bell: { alignItems: 'center', height: 38, justifyContent: 'center', width: 38 },
-  bellGlyph: { color: colors.primaryText, fontSize: 21 },
   balanceBlock: { marginBottom: 12 },
   balanceLabelRow: { alignItems: 'center', flexDirection: 'row', gap: 8 },
   balanceLabel: { color: colors.secondaryText, ...typography.label, letterSpacing: 0.7 },
-  eye: { color: colors.secondaryText, fontSize: 15 },
   balance: { color: colors.primaryText, fontSize: 35, fontWeight: '600', letterSpacing: -1.2, lineHeight: 43, marginTop: 3 },
   trend: { ...typography.metadata, marginTop: 4 },
   positive: { color: colors.positive },
@@ -184,22 +183,18 @@ const styles = StyleSheet.create({
   activeRangeText: { color: colors.primaryText },
   reviewCard: { alignItems: 'center', backgroundColor: colors.elevated, borderColor: colors.border, borderRadius: 15, borderWidth: 1, flexDirection: 'row', marginBottom: 20, minHeight: 76, padding: 12 },
   reviewIcon: { alignItems: 'center', backgroundColor: '#292929', borderRadius: 12, height: 42, justifyContent: 'center', width: 42 },
-  reviewGlyph: { color: colors.primaryText, fontSize: 19 },
   reviewCopy: { flex: 1, marginLeft: 12 },
   reviewTitle: { color: colors.primaryText, ...typography.body, fontSize: 14, fontWeight: '600' },
   reviewDescription: { color: colors.secondaryText, ...typography.metadata, marginTop: 2 },
-  arrow: { color: colors.secondaryText, fontSize: 25, paddingHorizontal: 4 },
   section: { color: colors.primaryText, ...typography.section, fontSize: 17, marginBottom: 12, marginTop: 8 },
   actions: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 16 },
   quickAction: { alignItems: 'center', flex: 1 },
   quickIcon: { alignItems: 'center', backgroundColor: colors.elevated, borderRadius: 14, height: 48, justifyContent: 'center', width: 48 },
-  quickGlyph: { color: colors.primaryText, fontSize: 22 },
   quickLabel: { color: colors.secondaryText, fontSize: 10, marginTop: 6, textAlign: 'center' },
   sectionRow: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   viewAll: { color: colors.secondaryText, ...typography.metadata },
   transaction: { alignItems: 'center', borderBottomColor: colors.border, borderBottomWidth: StyleSheet.hairlineWidth, flexDirection: 'row', minHeight: 60 },
   transactionIcon: { alignItems: 'center', backgroundColor: colors.elevated, borderRadius: 22, height: 42, justifyContent: 'center', width: 42 },
-  transactionGlyph: { color: colors.primaryText, fontSize: 18 },
   transactionCopy: { flex: 1, marginLeft: 11 },
   transactionName: { color: colors.primaryText, ...typography.body, fontSize: 14, textTransform: 'capitalize' },
   transactionDate: { color: colors.mutedText, ...typography.metadata, marginTop: 2 },
