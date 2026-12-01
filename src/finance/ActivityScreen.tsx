@@ -54,11 +54,17 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onCategorySelect
       <ScrollView horizontal style={styles.filterScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>{(['all', 'expense', 'income', 'transfer'] as const).map((value) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: filter === value }} onPress={() => setFilter(value)} style={[styles.chip, filter === value && styles.selectedChip]}><Text style={[styles.chipText, filter === value && styles.selectedChipText]}>{value === 'all' ? 'All' : value === 'expense' ? 'Expenses' : value === 'income' ? 'Income' : 'Transfers'}</Text></Pressable>)}</ScrollView>
       {visible.length === 0 ? <CenteredState title={transactions.length ? 'No matching transactions' : 'No activity yet'} description={transactions.length ? 'Try another search or filter.' : 'Add your first transaction to start tracking.'} /> : <View style={styles.list}>{Object.entries(groups).map(([date, items]) => <View key={date}>
         <Text style={styles.group}>{date}</Text>
-        {items.map((transaction) => { const categoryName = categories.find((category) => category.id === transaction.categoryId)?.name; return <Pressable accessibilityRole="button" key={transaction.id} onPress={() => onSelect?.(transaction)} style={styles.row}>
-          <View style={styles.transactionIcon}><AppIcon name={transactionGlyph(transaction, categories)} size={18} color={colors.primaryText} /></View>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Open category ${categoryName ?? transaction.type}`} disabled={!transaction.categoryId} onPress={() => transaction.categoryId && onCategorySelect?.(transaction.categoryId)} style={styles.copy}><Text style={styles.name}>{categoryName ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense')}</Text><Text style={styles.metadata}>{new Date(transaction.occurredAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</Text></Pressable>
-          <Text style={[styles.amount, transaction.type === 'income' && styles.income]}>{transaction.type === 'expense' ? '−' : transaction.type === 'income' ? '+' : ''}{formatMoney(transaction.money)}</Text>
-        </Pressable>; })}
+        {items.map((transaction) => {
+          const categoryName = categories.find((category) => category.id === transaction.categoryId)?.name;
+          const label = categoryName ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense');
+          const time = new Date(transaction.occurredAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
+          const amount = `${transaction.type === 'expense' ? '−' : transaction.type === 'income' ? '+' : ''}${formatMoney(transaction.money)}`;
+          return <Pressable accessibilityRole="button" accessibilityLabel={`${label}, ${transaction.type}, ${time}, ${amount}`} key={transaction.id} onPress={() => onSelect?.(transaction)} style={styles.row}>
+            <View style={styles.transactionIcon}><AppIcon name={transactionGlyph(transaction, categories)} size={18} color={colors.primaryText} /></View>
+            <Pressable accessibilityRole="button" accessibilityLabel={`Open category ${categoryName ?? transaction.type}`} disabled={!transaction.categoryId} onPress={(event) => { event.stopPropagation(); if (transaction.categoryId) onCategorySelect?.(transaction.categoryId); }} style={styles.copy}><Text style={styles.name}>{label}</Text><Text style={styles.metadata}>{time}</Text></Pressable>
+            <Text style={[styles.amount, transaction.type === 'income' && styles.income]}>{amount}</Text>
+          </Pressable>;
+        })}
       </View>)}</View>}
     </ScrollView>
     <BottomTabBar activeTab="activity" onTabChange={onTabChange} />
