@@ -51,7 +51,7 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onCategorySelect
         <Pressable accessibilityRole="button" accessibilityLabel={searchOpen ? 'Close transaction search' : 'Search transactions'} accessibilityState={{ expanded: searchOpen }} onPress={() => { setSearchOpen((value) => !value); setQuery(''); }} style={styles.searchButton}><AppIcon name="search" size={18} color={colors.primaryText} /></Pressable>
       </View>
       {searchOpen ? <View style={styles.searchWrap}><AppIcon name="search" size={17} color={colors.mutedText} /><TextInput accessibilityLabel="Search activity" autoFocus placeholder="Search transactions" placeholderTextColor={colors.mutedText} onChangeText={setQuery} style={styles.search} value={query} /><Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')}><AppIcon name="x" size={17} color={colors.secondaryText} /></Pressable></View> : null}
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>{(['all', 'expense', 'income', 'transfer'] as const).map((value) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: filter === value }} onPress={() => setFilter(value)} style={[styles.chip, filter === value && styles.selectedChip]}><Text style={[styles.chipText, filter === value && styles.selectedChipText]}>{value === 'all' ? 'All' : value === 'expense' ? 'Expenses' : value === 'income' ? 'Income' : 'Transfers'}</Text></Pressable>)}</ScrollView>
+      <ScrollView horizontal style={styles.filterScroll} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>{(['all', 'expense', 'income', 'transfer'] as const).map((value) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: filter === value }} onPress={() => setFilter(value)} style={[styles.chip, filter === value && styles.selectedChip]}><Text style={[styles.chipText, filter === value && styles.selectedChipText]}>{value === 'all' ? 'All' : value === 'expense' ? 'Expenses' : value === 'income' ? 'Income' : 'Transfers'}</Text></Pressable>)}</ScrollView>
       {visible.length === 0 ? <CenteredState title={transactions.length ? 'No matching transactions' : 'No activity yet'} description={transactions.length ? 'Try another search or filter.' : 'Add your first transaction to start tracking.'} /> : <View style={styles.list}>{Object.entries(groups).map(([date, items]) => <View key={date}>
         <Text style={styles.group}>{date}</Text>
         {items.map((transaction) => { const categoryName = categories.find((category) => category.id === transaction.categoryId)?.name; return <Pressable accessibilityRole="button" key={transaction.id} onPress={() => onSelect?.(transaction)} style={styles.row}>
@@ -75,7 +75,8 @@ const styles = StyleSheet.create({
  searchWrap:{alignItems:'center',backgroundColor:colors.surface,borderColor:colors.border,borderRadius:12,borderWidth:1,flexDirection:'row',marginBottom:14,minHeight:46,paddingHorizontal:12},
 
  search:{color:colors.primaryText,...typography.body,flex:1,minHeight:44,paddingVertical:0},
- filters:{gap:8,paddingBottom:18},
+ filterScroll:{flexGrow:0,flexShrink:0,height:48},
+ filters:{alignItems:'center',gap:8,paddingBottom:0},
  chip:{borderColor:colors.border,borderRadius:radii.pill,borderWidth:1,paddingHorizontal:14,paddingVertical:7},
  selectedChip:{backgroundColor:colors.primaryText,borderColor:colors.primaryText},
  chipText:{color:colors.secondaryText,...typography.metadata,textTransform:'capitalize'},
