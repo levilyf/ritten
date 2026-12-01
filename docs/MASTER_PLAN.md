@@ -26,7 +26,9 @@ If two approved requirements conflict, do not silently pick one. Record the conf
 
 Scout helps people understand, organize, and improve their finances. It combines practical personal finance tools with a social layer where people can deliberately share purchases, goals, progress, and financial milestones.
 
-The social layer must not reward overspending, shame people, or expose private financial information. Saving, budgeting, debt reduction, learning, and consistency should be as valued as purchases.
+The primary social experience is a purchase-first feed: people share purchases they choose to show their mutual friends, with optional photos, captions, categories, and exact amounts. This is a user-authored social post, not a transaction feed. Mutual friendship requires both users to accept a request. Friendship never grants blanket access to financial records or posts; each post has its own explicit audience and field selection.
+
+The social layer must not reward overspending, shame people, or expose private financial information. Do not rank people by money spent or encourage larger purchases. Saving, budgeting, debt reduction, learning, and consistency remain valued in the finance product, but the initial Social feed is intentionally focused on purchase posts. Any future non-purchase social format requires a separate product decision.
 
 ### Product principles
 
