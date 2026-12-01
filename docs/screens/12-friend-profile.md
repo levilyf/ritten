@@ -27,8 +27,7 @@ The reference illustrates `128 Posts`, `12.4K Spent`, and `₹45K Saved`. Those 
 | Back chevron/system back | Tap/back | Return to prior social screen and preserve feed position. |
 | Avatar/name | Tap | No action unless a separate avatar viewer is intentionally supported. |
 | Friend button | Tap | Execute the mutual-friend state machine: Add Friend, Requested, Accept Request, Friends. Both users must accept before friendship exists. Support cancel/reject/remove/block. |
-| Activity tab | Tap | Show only posts/activity the profile owner explicitly shared with this viewer. |
-| Goals tab | Tap | Show only goals explicitly shared with this viewer; otherwise show a private/unavailable state, never private goal amounts. |
+| Purchase posts | Open | Show only purchase posts the profile owner explicitly shared with this viewer. Never show private transaction history or goals. |
 | Post row | Tap | Open post detail with exact authorized fields. |
 | Post overflow | Tap | Hide/report/block as allowed; do not expose owner-only edit/delete actions. |
 | Bottom tabs | Tap | Switch root tab. |
@@ -80,4 +79,4 @@ The reference illustrates `128 Posts`, `12.4K Spent`, and `₹45K Saved`. Those 
 - [ ] Private financial metrics are hidden unless explicitly shared.
 - [ ] Mutual-friend state uses Add Friend / Requested / Accept Request / Friends; no follower model or duplicate requests.
 - [ ] Block/report and private/deleted states are safe.
-- [ ] Only viewer-authorized posts/goals are visible.
+- [ ] Only viewer-authorized purchase posts are visible.
