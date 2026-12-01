@@ -13,7 +13,7 @@ import { AppIcon, categoryIconName, type IconName } from '../ui/Icon';
 type Filter = 'all' | 'expense' | 'income' | 'transfer';
 
 function transactionGlyph(transaction: TransactionInput, categories: Category[]): IconName {
-  if (transaction.type === 'income') return 'trending-down';
+  if (transaction.type === 'income') return 'arrow-down-left';
   if (transaction.type === 'transfer') return 'repeat';
   const category = categories.find((item) => item.id === transaction.categoryId)?.name;
   return categoryIconName(category);
