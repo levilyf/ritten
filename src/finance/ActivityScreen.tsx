@@ -20,7 +20,7 @@ function transactionGlyph(transaction: TransactionInput) {
   return '↗';
 }
 
-export function ActivityScreen({ ownerUserId, onBack, onSelect, onTabChange }: { ownerUserId: string; onBack?: () => void; onSelect?: (transaction: TransactionInput) => void; onTabChange?: (tab: import('../navigation/routes').Tab) => void }) {
+export function ActivityScreen({ ownerUserId, onBack, onSelect, onCategorySelect, onTabChange }: { ownerUserId: string; onBack?: () => void; onSelect?: (transaction: TransactionInput) => void; onCategorySelect?: (categoryId: string) => void; onTabChange?: (tab: import('../navigation/routes').Tab) => void }) {
   const [transactions, setTransactions] = useState<TransactionInput[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
@@ -56,7 +56,7 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onTabChange }: {
         <Text style={styles.group}>{date}</Text>
         {items.map((transaction) => <Pressable accessibilityRole="button" key={transaction.id} onPress={() => onSelect?.(transaction)} style={styles.row}>
           <View style={styles.transactionIcon}><Text style={styles.transactionGlyph}>{transactionGlyph(transaction)}</Text></View>
-          <View style={styles.copy}><Text style={styles.name}>{transaction.categoryId ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense')}</Text><Text style={styles.metadata}>{new Date(transaction.occurredAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</Text></View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Open category ${transaction.categoryId ?? transaction.type}`} disabled={!transaction.categoryId} onPress={() => transaction.categoryId && onCategorySelect?.(transaction.categoryId)} style={styles.copy}><Text style={styles.name}>{transaction.categoryId ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense')}</Text><Text style={styles.metadata}>{new Date(transaction.occurredAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</Text></Pressable>
           <Text style={[styles.amount, transaction.type === 'income' && styles.income]}>{transaction.type === 'expense' ? '−' : transaction.type === 'income' ? '+' : ''}{formatMoney(transaction.money)}</Text>
         </Pressable>)}
       </View>)}</View>}
