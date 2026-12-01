@@ -4,7 +4,7 @@
 
 ## 1. Default stance
 
-Scout handles highly sensitive financial information. Private is the default. A friend request, accepted friendship, follow, like, or comment must never silently grant access to financial records.
+Scout handles highly sensitive financial information. Private is the default. A sent or accepted mutual friend request, like, or comment must never silently grant access to financial records or every post. Scout's initial relationship model is mutual friendship: both users must accept. There is no follower model in the initial release.
 
 **Authentication is mandatory.** There is no guest mode. A user must sign up or log in before entering the main app. Authentication proves account access; it does not grant social sharing consent or permission to collect financial data.
 
@@ -27,7 +27,7 @@ Scout handles highly sensitive financial information. Private is the default. A 
 |---|---|
 | Username and chosen profile details | Visible according to profile setting |
 | Friend relationship | Visible to the parties involved |
-| Manually authored friends-only post | Visible to selected audience |
+| Manually authored purchase post | Unpublished/private until the author selects an audience; then visible only to authorized recipients |
 | Individual transaction | Private |
 | Spending category totals | Private |
 | Account balance and account identifiers | Private |
@@ -50,7 +50,7 @@ Scout handles highly sensitive financial information. Private is the default. A 
 
 - Automatically detected records remain pending until the user confirms them.
 - Pending/ignored records must not enter social feeds.
-- Only a confirmed record may be offered for sharing, and sharing still requires a separate user action/permission.
+- Only a confirmed record may be offered as an optional source when composing a purchase post; the user must separately select each field and audience, preview the exact post, and publish. Manual purchase posts may also be created without linking a transaction.
 - Never infer consent to share from consent to detect or import.
 - Avoid collecting more message/notification content than strictly needed.
 - The data source, Android permission flow, retention, and on-device parsing design remain open and must be reviewed before implementation.
