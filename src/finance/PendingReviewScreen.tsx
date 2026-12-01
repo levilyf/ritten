@@ -28,7 +28,7 @@ export function PendingReviewScreen({ ownerUserId, onBack, onEdit }: { ownerUser
       <View style={styles.content}>
         <Text style={styles.title}>Transaction pending</Text>
         <View style={styles.transactionCard}>
-          <View style={styles.merchantIcon}><AppIcon name="receipt" size={22} color={colors.primaryText} /></View>
+          <View style={styles.merchantIcon}><AppIcon name="file-text" size={22} color={colors.primaryText} /></View>
           <Text style={styles.merchant}>{transaction.categoryId??(transaction.type==="expense"?"Expense":"Income")}</Text>
           <Text style={styles.amount}>{formatMoney(transaction.money)}</Text>
           <Text style={styles.date}> {new Date(transaction.occurredAt).toLocaleString("en-IN",{weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"})}</Text>
