@@ -4,7 +4,7 @@
 
 ## 1. Product thesis
 
-Scout is an India-first personal finance app with a social layer. It helps people understand and manage their money, then lets them selectively share purchases, spending insights, savings progress, and financial milestones with friends.
+Scout is an India-first personal finance app with a purchase-first social layer. It helps people understand and manage their money, then lets them create purchase posts and share only the exact details and audience they choose.
 
 The social layer should make healthy money habits interesting without turning financial disclosure or spending pressure into the product's reward system.
 
@@ -15,8 +15,9 @@ The social layer should make healthy money habits interesting without turning fi
 - **An account and authentication are mandatory. There is no guest mode.**
 - **Accepted sign-in methods: email and password, plus Google sign-in.**
 - Users must sign up or log in before accessing the app's main features or financial/social data.
-- Users can find/add friends using a unique username.
-- Friends can see only activity the owner intentionally shares or explicitly permits.
+- Users can find people using unique usernames.
+- Friendship is mutual: one person sends a request and the other must accept; there is no follower/following model in the initial release.
+- Friends can see only purchase posts the owner explicitly shares with them. Friendship alone grants no post or financial-data access.
 - Automatically detected expenses enter a review step and do not immediately affect confirmed totals.
 - On app open, pending detected expenses should be surfaced for review without blocking access to the rest of the app.
 - The user can count/confirm a detection, edit it before confirming, or ignore it.
@@ -79,16 +80,18 @@ Rules:
 - The precise data source (SMS, notification, manual import, provider integration, or other) is **Open**. Do not request sensitive permissions until approved.
 
 ### Social layer
-Proposed capabilities:
-- User profile with unique username.
-- Search/discover by username.
-- Friend request, accept, reject, remove, block, and report.
-- Feed of posts or activity users choose to share.
-- Optional likes/reactions and comments, subject to safety and moderation design.
-- Optional spending category summaries, purchase posts, savings milestones, and challenges.
-- Comparison features only when both sides explicitly opt in and the comparison is meaningful.
+Accepted initial direction: mutual friendships and a purchase-first feed.
 
-A friend relationship must never grant blanket access to private financial records.
+- User profile with unique username.
+- Search people by exact username.
+- Mutual friend requests: send, accept, reject, cancel, remove, block, and report. Both people must accept before they become friends; no follower/following model in the initial release.
+- Purchase posts authored by the user, with optional image and caption.
+- Optional category and exact purchase amount, each separately selected by the author.
+- Per-post audience selection and an exact preview before publishing.
+- Feed contains only purchase posts explicitly shared with the current viewer; it is not a transaction/activity feed.
+- Reactions and comments only after safety, moderation, and authorization requirements are ready.
+
+A friend relationship never grants blanket access to private financial records or every post. Transaction confirmation and post publication remain separate actions. Ongoing financial sharing, public financial profiles, spending leaderboards, and automatic transaction posts are not part of the approved initial direction.
 
 ## 5. App navigation and page inventory
 
@@ -290,18 +293,22 @@ Do not build every page at once. Suggested sequence:
 2. Private finance foundation: accounts, manual transactions, categories, activity.
 3. Transaction review for one approved detection/import source.
 4. Budgets, insights, recurring items, savings goals based on validation.
-5. Social foundation: profiles, usernames, friend requests, block/report.
-6. Explicitly shared posts, feed, comments/reactions after moderation and privacy controls.
+5. Social foundation: profiles, usernames, mutual friend requests, block/report.
+6. Purchase composer, per-post audience/field preview, purchase-first feed, comments/reactions after moderation and privacy controls.
 7. Polish, accessibility, security review, backup/export, account deletion, release readiness.
 
 ## 9. Open product questions
 
-Resolve one at a time:
+Resolved product decisions:
+- Initial social relationships are mutual friendships only (D-017).
+- Initial Social feed is purchase-first; each post is explicitly scoped and previewed (D-018).
+
+Remaining open questions:
 - India-first launch context with an international-ready foundation is accepted; exact first user segment remains open.
 - Authentication provider, verification requirements, and native session handling.
 - Whether the product is primarily finance-first or social-first.
 - First-release transaction data source and Android permission approach.
-- Exact friend-sharing scopes and whether friends are mutual connections.
+- Exact optional purchase fields and audience controls for each post; baseline is per-post explicit selection.
 - Final bottom-tab order.
 - Which optional finance modules belong in the first release.
 - Legal age eligibility and launch requirements.
