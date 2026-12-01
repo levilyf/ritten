@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, radii, spacing, typography } from '../design/tokens';
+import { colors, radii, typography } from '../design/tokens';
 import { formatMoney } from '../domain/money';
 import { matchesTransactionSearch, type TransactionInput } from '../domain/transactions';
 import { openDatabase } from '../database/client';
@@ -56,7 +56,7 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onTabChange }: {
         <Text style={styles.group}>{date}</Text>
         {items.map((transaction) => <Pressable accessibilityRole="button" key={transaction.id} onPress={() => onSelect?.(transaction)} style={styles.row}>
           <View style={styles.transactionIcon}><Text style={styles.transactionGlyph}>{transactionGlyph(transaction)}</Text></View>
-          <View style={styles.copy}><Text style={styles.name}>{transaction.categoryId ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense')}</Text><Text style={styles.metadata}>{new Date(transaction.occurredAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}{transaction.status === 'pending' ? '  ·  Pending review' : transaction.status === 'ignored' ? '  ·  Ignored' : ''}</Text></View>
+          <View style={styles.copy}><Text style={styles.name}>{transaction.categoryId ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense')}</Text><Text style={styles.metadata}>{new Date(transaction.occurredAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</Text></View>
           <Text style={[styles.amount, transaction.type === 'income' && styles.income]}>{transaction.type === 'expense' ? '−' : transaction.type === 'income' ? '+' : ''}{formatMoney(transaction.money)}</Text>
         </Pressable>)}
       </View>)}</View>}
