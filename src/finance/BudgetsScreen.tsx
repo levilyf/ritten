@@ -10,6 +10,7 @@ import { openDatabase } from '../database/client';
 import { CenteredState, Screen } from '../ui/primitives';
 import { BottomTabBar } from '../navigation/NavigationShell';
 import { AppIcon, categoryIconName } from '../ui/Icon';
+import { BudgetsLoadingSkeleton } from '../ui/loading';
 
 export function BudgetsScreen({ ownerUserId, onBack, onSelect, onTabChange }: { ownerUserId: string; onBack?: () => void; onSelect?: (budget: StoredBudget) => void; onTabChange?: (tab: import('../navigation/routes').Tab) => void }) {
   const [budgets, setBudgets] = useState<StoredBudget[] | null>(null);
@@ -29,7 +30,7 @@ export function BudgetsScreen({ ownerUserId, onBack, onSelect, onTabChange }: { 
   const remaining = Math.max(0,total-spent);
   const progress = total>0?Math.min(1,spent/total):0;
 
-  if(!budgets||!transactions) return <Screen><CenteredState loading title="Loading budgets" /></Screen>;
+  if(!budgets||!transactions) return <Screen style={styles.screen}><BudgetsLoadingSkeleton /></Screen>;
   return <Screen style={styles.screen}>
     <View style={styles.header}><Text style={styles.title}>Budgets</Text></View>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
