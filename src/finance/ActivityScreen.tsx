@@ -9,6 +9,7 @@ import { listCategories, type Category } from '../database/categories';
 import { CenteredState, Screen } from '../ui/primitives';
 import { BottomTabBar } from '../navigation/NavigationShell';
 import { AppIcon, categoryIconName, type IconName } from '../ui/Icon';
+import { ActivityLoadingSkeleton } from '../ui/loading';
 
 type Filter = 'all' | 'expense' | 'income' | 'transfer';
 
@@ -42,7 +43,7 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onCategorySelect
     return result;
   }, {}), [visible]);
 
-  if (!transactions || !categories) return <Screen><CenteredState loading title="Loading activity" /></Screen>;
+  if (!transactions || !categories) return <Screen style={styles.screen}><ActivityLoadingSkeleton /></Screen>;
 
   return <Screen style={styles.screen}>
     <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
