@@ -66,7 +66,17 @@ export function SkeletonText({ width = '65%', height = 12 }: { width?: Dimension
   return <Skeleton width={width} height={height} radius={6} />;
 }
 
-export function LaunchLoading() {\n  return (\n    <View style={styles.launch}>\n      <Text style={styles.wordmark}>scout.</Text>\n      <Text style={styles.tagline}>KNOW YOUR MONEY.</Text>\n      <LoopingLoader size={28} />\n    </View>\n  );\n}\n\nexport function LoopingLoader({ size = 26 }: { size?: number }) {
+export function LaunchLoading() {
+  return (
+    <View style={styles.launch}>
+      <Text style={styles.wordmark}>scout.</Text>
+      <Text style={styles.tagline}>KNOW YOUR MONEY.</Text>
+      <LoopingLoader size={28} />
+    </View>
+  );
+}
+
+export function LoopingLoader({ size = 26 }: { size?: number }) {
   const rotation = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
@@ -171,7 +181,10 @@ export function BudgetsLoadingSkeleton() {
 }
 
 const styles = StyleSheet.create({
-  launch: { alignItems: 'center', backgroundColor: colors.background, flex: 1, justifyContent: 'center', gap: spacing.xs },\n  wordmark: { color: colors.primaryText, fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },\n  tagline: { color: colors.mutedText, fontSize: 9, letterSpacing: 2, marginBottom: spacing.xxl },\n  skeleton: { backgroundColor: '#1B1B1B', overflow: 'hidden' },
+  launch: { alignItems: 'center', backgroundColor: colors.background, flex: 1, justifyContent: 'center', gap: spacing.xs },
+  wordmark: { color: colors.primaryText, fontSize: 28, fontWeight: '600', letterSpacing: -0.8 },
+  tagline: { color: colors.mutedText, fontSize: 9, letterSpacing: 2, marginBottom: spacing.xxl },
+  skeleton: { backgroundColor: '#1B1B1B', overflow: 'hidden' },
   shimmer: {
     backgroundColor: 'rgba(255,255,255,0.11)',
     height: '100%',
