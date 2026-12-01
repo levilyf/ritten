@@ -1,6 +1,5 @@
 import type { PropsWithChildren, ReactNode } from 'react';
 import {
-  ActivityIndicator,
   Pressable,
   SafeAreaView,
   StyleSheet,
@@ -11,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import { colors, radii, sizes, spacing, typography } from '../design/tokens';
+import { LoopingLoader } from './loading';
 
 export function Screen({ children, style }: PropsWithChildren<{ style?: ViewStyle }>) {
   return <SafeAreaView style={[styles.screen, style]}>{children}</SafeAreaView>;
@@ -90,7 +90,7 @@ export function CenteredState({
 }) {
   return (
     <View style={styles.centeredState}>
-      {loading ? <ActivityIndicator color={colors.primaryText} /> : null}
+      {loading ? <LoopingLoader /> : null}
       <Text style={styles.stateTitle}>{title}</Text>
       {description ? <Text style={styles.stateDescription}>{description}</Text> : null}
       {action}
