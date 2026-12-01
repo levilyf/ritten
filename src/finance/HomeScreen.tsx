@@ -9,6 +9,7 @@ import { listCategories, type Category } from '../database/categories';
 import { openDatabase } from '../database/client';
 import { CenteredState, Screen } from '../ui/primitives';
 import { AppIcon, categoryIconName, type IconName } from '../ui/Icon';
+import { HomeLoadingSkeleton } from '../ui/loading';
 
 type Range = '1D' | '1W' | '1M' | '3M' | '1Y';
 
@@ -108,7 +109,7 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
   const spentLastMonth = monthlySpend[0] ?? 0;
   const trend = spentLastMonth > 0 ? Math.round(((spentThisMonth - spentLastMonth) / spentLastMonth) * 100) : null;
 
-  if (!transactions) return <Screen><CenteredState loading title="Loading Scout" /></Screen>;
+  if (!transactions) return <Screen style={styles.screen}><HomeLoadingSkeleton /></Screen>;
 
   return <Screen style={styles.screen}>
     <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
