@@ -1,14 +1,15 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { colors, spacing, typography } from '../design/tokens';
 import { Screen } from '../ui/primitives';
+import { AppIcon } from '../ui/Icon';
 
 const rows = [
-  ['♙', 'Privacy & Security', 'privacy'],
-  ['♧', 'Notifications', 'notifications'],
-  ['◐', 'Appearance', 'appearance'],
-  ['₹', 'Currency (INR)', 'currency'],
-  ['?', 'Help & Support', 'support'],
-  ['ⓘ', 'About Scout', 'about'],
+  ['shield', 'Privacy & Security', 'privacy'],
+  ['bell', 'Notifications', 'notifications'],
+  ['moon', 'Appearance', 'appearance'],
+  ['credit-card', 'Currency (INR)', 'currency'],
+  ['help-circle', 'Help & Support', 'support'],
+  ['info', 'About Scout', 'about'],
 ] as const;
 
 export function ProfileScreen({ displayName = 'Your profile', username = '@username', onOpen }: { displayName?: string; username?: string; onOpen?: (destination: string) => void }) {
@@ -17,10 +18,10 @@ export function ProfileScreen({ displayName = 'Your profile', username = '@usern
     <Pressable onPress={() => onOpen?.('account')} style={styles.identity}>
       <View style={styles.avatar}><Text style={styles.avatarText}>{displayName.slice(0,1).toUpperCase()}</Text></View>
       <View style={styles.identityCopy}><Text style={styles.name}>{displayName}</Text><Text style={styles.username}>{username}</Text></View>
-      <Text style={styles.chevron}>›</Text>
+      <AppIcon name="chevron-right" size={18} color={colors.mutedText} />
     </Pressable>
-    <View style={styles.list}>{rows.map(([glyph,label,destination]) => <Pressable key={destination} onPress={() => onOpen?.(destination)} style={styles.row}>
-      <Text style={styles.icon}>{glyph}</Text><Text style={styles.rowLabel}>{label}</Text><Text style={styles.chevron}>›</Text>
+    <View style={styles.list}>{rows.map(([icon,label,destination]) => <Pressable key={destination} onPress={() => onOpen?.(destination)} style={styles.row}>
+      <AppIcon name={icon} size={18} color={colors.secondaryText} /><Text style={styles.rowLabel}>{label}</Text><Text style={styles.chevron}>›</Text>
     </Pressable>)}</View>
   </Screen>;
 }
@@ -32,5 +33,5 @@ const styles=StyleSheet.create({
  identityCopy:{flex:1,marginLeft:12},name:{color:colors.primaryText,...typography.body,fontWeight:'600'},username:{color:colors.mutedText,...typography.metadata,marginTop:2},
  list:{backgroundColor:colors.surface,borderColor:colors.border,borderRadius:14,borderWidth:1,paddingHorizontal:14},
  row:{alignItems:'center',borderBottomColor:colors.border,borderBottomWidth:StyleSheet.hairlineWidth,flexDirection:'row',minHeight:52},
- icon:{color:colors.secondaryText,fontSize:17,width:30},rowLabel:{color:colors.primaryText,...typography.body,flex:1,fontSize:14},chevron:{color:colors.mutedText,fontSize:24},
+rowLabel:{color:colors.primaryText,...typography.body,flex:1,fontSize:14},chevron:{color:colors.mutedText,fontSize:24},
 });
