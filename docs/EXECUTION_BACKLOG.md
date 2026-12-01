@@ -30,6 +30,8 @@ Update this file after every task. Include commit/PR reference and actual test r
 - [x] **P1-08 Domain package:** added typed currency/money, entity IDs, transaction/account types, integer minor-unit validation, currency guards, and formatting in `src/domain/`. Pure tests remain pending P1-09. Verified 2026-11-27; commit `1216834`.
 - [x] **P1-09 Test foundation:** added Vitest, domain test conventions, `docs/TESTING.md`, and initial money/ID tests. Repository, component, navigation, and Android smoke tests remain pending their runtime environments. Verified 2026-11-27; commit `1b3f28d`.
 
+- [~] **P1-10 Loading and motion primitives:** added reusable animated shimmer skeletons for Home, Activity, and Budgets; a rotating loading indicator; and a branded launch state during session hydration. Android runtime, accessibility reduced-motion behavior, and CI verification pending. Started 2026-12-01; commits `42db130`, `4c4c3c0`, `0c1ead7`, `070aadbd`, `c8f45c1`, `9edca92`, `1adb083`.
+
 ## Phase 2 — Authentication and onboarding
 
 - [~] **P2-01 Auth provider decision pack:** Supabase Auth Free selected and project verified at `$0/month`; provider adapter integration started. Remaining: dashboard Auth provider configuration, Google OAuth redirect, Cloudflare JWT verification, export/deletion, and free-limit confirmation.
