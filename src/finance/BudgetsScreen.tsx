@@ -31,7 +31,7 @@ export function BudgetsScreen({ ownerUserId, onBack, onSelect, onTabChange }: { 
 
   if(!budgets||!transactions) return <Screen><CenteredState loading title="Loading budgets" /></Screen>;
   return <Screen style={styles.screen}>
-    <View style={styles.header}><Text style={styles.title}>Budgets</Text><Pressable accessibilityRole="button" onPress={onBack}><AppIcon name="more-horizontal" size={20} color={colors.secondaryText} /></Pressable></View>
+    <View style={styles.header}><Text style={styles.title}>Budgets</Text></View>
     <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       {monthly.length ? <>
         <View style={styles.summaryCard}>
