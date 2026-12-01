@@ -24,7 +24,7 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onTabChange }: {
   const [transactions, setTransactions] = useState<TransactionInput[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
-  const [descending, setDescending] = useState(true);
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -33,8 +33,8 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onTabChange }: {
   }, [ownerUserId]);
 
   const visible = useMemo(() => (transactions ?? [])
-    .filter((transaction) => (filter === 'all' || transaction.type === filter) && matchesTransactionSearch(transaction, query))
-    .sort((a, b) => descending ? b.occurredAt.localeCompare(a.occurredAt) : a.occurredAt.localeCompare(b.occurredAt)), [transactions, filter, query, descending]);
+    .filter((transaction) => transaction.status === 'confirmed' && (filter === 'all' || transaction.type === filter) && matchesTransactionSearch(transaction, query))
+    .sort((a, b) => b.occurredAt.localeCompare(a.occurredAt)), [transactions, filter, query]);
 
   const groups = useMemo(() => visible.reduce<Record<string, TransactionInput[]>>((result, transaction) => {
     const key = new Date(transaction.occurredAt).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -48,9 +48,9 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onTabChange }: {
     <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
       <View style={styles.header}>
         <View><Text style={styles.title}>Activity</Text><Text style={styles.subtitle}>Your transactions, all in one place.</Text></View>
-        <Pressable accessibilityRole="button" accessibilityLabel={descending ? 'Sort oldest first' : 'Sort newest first'} onPress={() => setDescending((value) => !value)} style={styles.sortButton}><Text style={styles.sortGlyph}>{descending ? '↓' : '↑'}</Text></Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={searchOpen ? 'Close transaction search' : 'Search transactions'} accessibilityState={{ expanded: searchOpen }} onPress={() => { setSearchOpen((value) => !value); setQuery(''); }} style={styles.searchButton}><Text style={styles.searchButtonGlyph}>⌕</Text></Pressable>
       </View>
-      <View style={styles.searchWrap}><Text style={styles.searchGlyph}>⌕</Text><TextInput accessibilityLabel="Search activity" placeholder="Search transactions" placeholderTextColor={colors.mutedText} onChangeText={setQuery} style={styles.search} value={query} /></View>
+      {searchOpen ? <View style={styles.searchWrap}><Text style={styles.searchGlyph}>⌕</Text><TextInput accessibilityLabel="Search activity" autoFocus placeholder="Search transactions" placeholderTextColor={colors.mutedText} onChangeText={setQuery} style={styles.search} value={query} /><Pressable accessibilityRole="button" accessibilityLabel="Clear search" onPress={() => setQuery('')}><Text style={styles.clearSearch}>×</Text></Pressable></View> : null}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>{(['all', 'expense', 'income', 'transfer'] as const).map((value) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: filter === value }} onPress={() => setFilter(value)} style={[styles.chip, filter === value && styles.selectedChip]}><Text style={[styles.chipText, filter === value && styles.selectedChipText]}>{value === 'all' ? 'All' : value === 'expense' ? 'Expenses' : value === 'income' ? 'Income' : 'Transfers'}</Text></Pressable>)}</ScrollView>
       {visible.length === 0 ? <CenteredState title={transactions.length ? 'No matching transactions' : 'No activity yet'} description={transactions.length ? 'Try another search or filter.' : 'Add your first transaction to start tracking.'} /> : <View style={styles.list}>{Object.entries(groups).map(([date, items]) => <View key={date}>
         <Text style={styles.group}>{date}</Text>
@@ -71,8 +71,9 @@ const styles = StyleSheet.create({
  header:{alignItems:'center',flexDirection:'row',justifyContent:'space-between',marginBottom:18},
  title:{color:colors.primaryText,...typography.section,fontSize:23},
  subtitle:{color:colors.mutedText,...typography.metadata,marginTop:4},
- sortButton:{alignItems:'center',backgroundColor:colors.elevated,borderColor:colors.border,borderRadius:20,borderWidth:1,height:38,justifyContent:'center',width:38},
- sortGlyph:{color:colors.primaryText,fontSize:20},
+ searchButton:{alignItems:'center',backgroundColor:colors.elevated,borderColor:colors.border,borderRadius:20,borderWidth:1,height:38,justifyContent:'center',width:38},
+ searchButtonGlyph:{color:colors.primaryText,fontSize:22},
+ clearSearch:{color:colors.secondaryText,fontSize:22,paddingHorizontal:4},
  searchWrap:{alignItems:'center',backgroundColor:colors.surface,borderColor:colors.border,borderRadius:12,borderWidth:1,flexDirection:'row',marginBottom:14,minHeight:46,paddingHorizontal:12},
  searchGlyph:{color:colors.mutedText,fontSize:22,marginRight:8},
  search:{color:colors.primaryText,...typography.body,flex:1,minHeight:44,paddingVertical:0},
