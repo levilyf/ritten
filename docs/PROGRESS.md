@@ -123,3 +123,12 @@ Continue P3-07 Activity merchant/description persistence and search/detail wirin
 - Updated `AGENTS.md` to require the matching per-screen file before UI implementation.
 - Updated `docs/UI_REFERENCE_SPEC.md` with links to all 15 screen files.
 - Documentation only. No app source code changed and no visual implementation or screenshot comparison was performed in this task.
+
+
+## 2026-12-01 — Social product direction approved
+
+- Owner selected mutual friendships only: a friend request must be accepted; no follower/following model in the initial release. Recorded as D-017.
+- Owner selected a purchase-first Social feed. It contains user-authored purchase posts explicitly shared with the viewer, not an automatic transaction feed. Recorded as D-018.
+- Updated PRODUCT_SPEC, MASTER_PLAN, PRIVACY_MODEL, DECISIONS, social feed/friend profile screen specs, and EXECUTION_BACKLOG.
+- Privacy constraints retained: friendship does not grant access to transactions or all posts; each post requires explicit audience and field selection plus preview; no auto-publishing or default financial disclosure.
+- Documentation-only change. No app behavior was implemented or runtime-tested in this task.
