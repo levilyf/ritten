@@ -77,13 +77,13 @@ Update this file after every task. Include commit/PR reference and actual test r
 
 ## Phase 6 — Social foundation and sharing
 
-- [ ] **P6-01 Relationship model decision:** mutual friend vs follow semantics and block behavior.
+- [x] **P6-01 Relationship model decision:** owner selected mutual friendships only; both users must accept. No follower/following model in the initial release. Recorded as D-017. Feed direction is purchase-first, recorded as D-018.
 - [ ] **P6-02 Profile and username search:** unique username, rate limiting, privacy-aware discovery.
 - [ ] **P6-03 Friend requests:** send, accept, reject, cancel, remove, block, unblock.
 - [ ] **P6-04 Reports and moderation:** user/content reports, rate limits, content removal, operational process.
-- [ ] **P6-05 Sharing model decision:** field-level scope, audience, duration, preview, revocation, audit.
-- [ ] **P6-06 Post composer:** text and optional media; financial fields opt-in one by one.
-- [ ] **P6-07 Feed and post detail:** server-authorized content projection; never fetch private transaction records for display.
+- [~] **P6-05 Sharing model:** purchase-first posts; per-post audience and field selection, exact preview, revocation, and audit required. Friendship does not automatically grant post visibility. Ongoing financial sharing remains out of scope.
+- [ ] **P6-06 Purchase post composer:** caption and optional image; category and amount individually opt-in; explicit audience and preview required.
+- [ ] **P6-07 Purchase feed and post detail:** server-authorized purchase-post projection; never fetch private transaction records for display.
 - [ ] **P6-08 Reactions/comments:** only after abuse prevention, blocking, reporting, and moderation controls.
 - [ ] **P6-09 Social privacy tests:** unauthorized access, revocation, friend removal, block, audience leakage, deleted content.
 
