@@ -12,7 +12,8 @@ export function AppIcon({ name, size = 20, color }: {
 
 export function categoryIconName(categoryName?: string | null): IconName {
   const value = (categoryName ?? '').toLowerCase();
-  if (/food|grocer|restaurant|dining|coffee/.test(value)) return 'coffee';
+  if (/grocer|supermarket/.test(value)) return 'shopping-cart';
+  if (/food|restaurant|dining|coffee/.test(value)) return 'coffee';
   if (/shop|cloth|fashion|purchase/.test(value)) return 'shopping-bag';
   if (/travel|transport|fuel|petrol|flight|taxi/.test(value)) return 'truck';
   if (/home|rent|house|utility|electric/.test(value)) return 'home';
