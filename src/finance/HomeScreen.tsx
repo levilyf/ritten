@@ -141,14 +141,14 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
         <QuickAction icon="more-horizontal" label="View more" onPress={onViewActivity} />
       </View>
 
-      <View style={styles.sectionRow}><Text style={styles.section}>Recent activity</Text><Pressable onPress={onViewActivity}><Text style={styles.viewAll}>View all ›</Text></Pressable></View>
+      <View style={styles.sectionRow}><Text style={styles.section}>Recent activity</Text><Pressable onPress={onViewActivity}><View style={styles.viewAllRow}><Text style={styles.viewAll}>View all</Text><AppIcon name="chevron-right" size={14} color={colors.secondaryText} /></View></Pressable></View>
       {recent.length ? recent.map((transaction) => <Pressable key={transaction.id} onPress={onViewActivity} style={styles.transaction}>
         <View style={styles.transactionIcon}><AppIcon name={transaction.type === "income" ? "trending-down" : transaction.type === "transfer" ? "repeat" : categoryIconName(transaction.categoryId)} size={18} color={colors.primaryText} /></View>
         <View style={styles.transactionCopy}><Text style={styles.transactionName}>{transaction.categoryId ?? transaction.type}</Text><Text style={styles.transactionDate}>{new Date(transaction.occurredAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</Text></View>
         <Text style={[styles.transactionAmount, transaction.type === 'income' && styles.positive]}>{transaction.type === 'expense' ? '−' : transaction.type === 'income' ? '+' : ''}{formatMoney(transaction.money)}</Text>
       </Pressable>) : <Text style={styles.empty}>Your confirmed activity will appear here.</Text>}
       <View style={styles.footerActions}>
-        <Pressable onPress={onAddAccount}><Text style={styles.footerLink}>＋ Add account</Text></Pressable>
+        <Pressable onPress={onAddAccount}><View style={styles.footerLinkRow}><AppIcon name="plus" size={13} color={colors.mutedText} /><Text style={styles.footerLink}>Add account</Text></View></Pressable>
         <Pressable onPress={onExport}><Text style={styles.footerLink}>Export data</Text></Pressable>
       </View>
     </ScrollView>
@@ -202,4 +202,5 @@ const styles = StyleSheet.create({
   empty: { color: colors.mutedText, ...typography.metadata, paddingVertical: 18 },
   footerActions: { flexDirection: 'row', gap: 20, marginTop: 16 },
   footerLink: { color: colors.mutedText, ...typography.metadata },
+  footerLinkRow: { alignItems: 'center', flexDirection: 'row', gap: 4 },
 });
