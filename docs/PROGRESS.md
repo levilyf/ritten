@@ -6,7 +6,7 @@
 - Wired the app's session-hydration route to show the branded launch state instead of rendering a blank screen.
 - Updated: `App.tsx`, `src/ui/loading.tsx`, `src/ui/primitives.tsx`, `src/finance/HomeScreen.tsx`, `src/finance/ActivityScreen.tsx`, `src/finance/BudgetsScreen.tsx`.
 - Commits: `42db130`, `4c4c3c0`, `0c1ead7`, `070aadbd`, `c8f45c1`, `9edca92`, `1adb083`.
-- Checks: not yet run in this session. Android runtime and reduced-motion behavior remain unverified.
+- Checks: GitHub CI passed for commit `b26b790` (dependency install, TypeScript, lint, unit tests, Expo dependency diagnostics). The first CI attempt caught escaped newline characters in `loading.tsx`; corrected in `b26b790` and reran successfully. Android APK workflow is still pending; physical-device UI and reduced-motion runtime behavior remain unverified.
 - Exact next task: run CI/typecheck/tests and Android APK workflow; fix any failures before extending skeletons to Savings and Social.
 
 ## 2026-12-01 — P3-07 category detail and CI recovery
