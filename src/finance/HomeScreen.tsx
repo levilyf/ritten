@@ -49,6 +49,7 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
   onNewGoal?: () => void;
 }) {
   const [transactions, setTransactions] = useState<TransactionInput[] | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [balanceMinor, setBalanceMinor] = useState(0);
   const [range, setRange] = useState<Range>('1M');
   const [showBalance, setShowBalance] = useState(true);
@@ -56,14 +57,16 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
   useEffect(() => {
     let active = true;
     void openDatabase().then(async (db) => {
-      const [next, opening, delta] = await Promise.all([
+      const [next, opening, delta, nextCategories] = await Promise.all([
         listTransactions(db, ownerUserId),
         accountOpeningTotal(db, ownerUserId as never, 'INR'),
         confirmedBalanceDelta(db, ownerUserId, 'INR'),
+        listCategories(db, ownerUserId as never),
       ]);
       if (active) {
         setTransactions(next);
         setBalanceMinor(opening + delta);
+        setCategories(nextCategories);
       }
     }).catch(() => { if (active) setTransactions([]); });
     return () => { active = false; };
@@ -143,8 +146,8 @@ export function HomeScreen({ ownerUserId, onAddExpense, onAddAccount, onAccounts
 
       <View style={styles.sectionRow}><Text style={styles.section}>Recent activity</Text><Pressable onPress={onViewActivity}><View style={styles.viewAllRow}><Text style={styles.viewAll}>View all</Text><AppIcon name="chevron-right" size={14} color={colors.secondaryText} /></View></Pressable></View>
       {recent.length ? recent.map((transaction) => <Pressable key={transaction.id} onPress={onViewActivity} style={styles.transaction}>
-        <View style={styles.transactionIcon}><AppIcon name={transaction.type === "income" ? "trending-down" : transaction.type === "transfer" ? "repeat" : categoryIconName(transaction.categoryId)} size={18} color={colors.primaryText} /></View>
-        <View style={styles.transactionCopy}><Text style={styles.transactionName}>{transaction.categoryId ?? transaction.type}</Text><Text style={styles.transactionDate}>{new Date(transaction.occurredAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</Text></View>
+        <View style={styles.transactionIcon}><AppIcon name={transaction.type === "income" ? "trending-down" : transaction.type === "transfer" ? "repeat" : categoryIconName(categories.find((category) => category.id === transaction.categoryId)?.name)} size={18} color={colors.primaryText} /></View>
+        <View style={styles.transactionCopy}><Text style={styles.transactionName}>{categories.find((category) => category.id === transaction.categoryId)?.name ?? transaction.type}</Text><Text style={styles.transactionDate}>{new Date(transaction.occurredAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</Text></View>
         <Text style={[styles.transactionAmount, transaction.type === 'income' && styles.positive]}>{transaction.type === 'expense' ? '−' : transaction.type === 'income' ? '+' : ''}{formatMoney(transaction.money)}</Text>
       </Pressable>) : <Text style={styles.empty}>Your confirmed activity will appear here.</Text>}
       <View style={styles.footerActions}>
