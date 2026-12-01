@@ -5,28 +5,30 @@ import { formatMoney } from '../domain/money';
 import { matchesTransactionSearch, type TransactionInput } from '../domain/transactions';
 import { openDatabase } from '../database/client';
 import { listTransactions } from '../database/transactions';
+import { listCategories, type Category } from '../database/categories';
 import { CenteredState, Screen } from '../ui/primitives';
 import { BottomTabBar } from '../navigation/NavigationShell';
 import { AppIcon, categoryIconName, type IconName } from '../ui/Icon';
 
 type Filter = 'all' | 'expense' | 'income' | 'transfer';
 
-function transactionGlyph(transaction: TransactionInput): IconName {
+function transactionGlyph(transaction: TransactionInput, categories: Category[]): IconName {
   if (transaction.type === 'income') return 'trending-down';
   if (transaction.type === 'transfer') return 'repeat';
-  const category = transaction.categoryId?.toLowerCase() ?? '';
+  const category = categories.find((item) => item.id === transaction.categoryId)?.name;
   return categoryIconName(category);
 }
 
 export function ActivityScreen({ ownerUserId, onBack, onSelect, onCategorySelect, onTabChange }: { ownerUserId: string; onBack?: () => void; onSelect?: (transaction: TransactionInput) => void; onCategorySelect?: (categoryId: string) => void; onTabChange?: (tab: import('../navigation/routes').Tab) => void }) {
   const [transactions, setTransactions] = useState<TransactionInput[] | null>(null);
+  const [categories, setCategories] = useState<Category[] | null>(null);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
-    void openDatabase().then((db) => listTransactions(db, ownerUserId)).then((items) => { if (active) setTransactions(items); }).catch(() => { if (active) setTransactions([]); });
+    void openDatabase().then(async (db) => Promise.all([listTransactions(db, ownerUserId), listCategories(db, ownerUserId as never)])).then(([items, nextCategories]) => { if (active) { setTransactions(items); setCategories(nextCategories); } }).catch(() => { if (active) { setTransactions([]); setCategories([]); } });
     return () => { active = false; };
   }, [ownerUserId]);
 
@@ -40,7 +42,7 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onCategorySelect
     return result;
   }, {}), [visible]);
 
-  if (!transactions) return <Screen><CenteredState loading title="Loading activity" /></Screen>;
+  if (!transactions || !categories) return <Screen><CenteredState loading title="Loading activity" /></Screen>;
 
   return <Screen style={styles.screen}>
     <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.content}>
@@ -52,11 +54,11 @@ export function ActivityScreen({ ownerUserId, onBack, onSelect, onCategorySelect
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.filters}>{(['all', 'expense', 'income', 'transfer'] as const).map((value) => <Pressable key={value} accessibilityRole="button" accessibilityState={{ selected: filter === value }} onPress={() => setFilter(value)} style={[styles.chip, filter === value && styles.selectedChip]}><Text style={[styles.chipText, filter === value && styles.selectedChipText]}>{value === 'all' ? 'All' : value === 'expense' ? 'Expenses' : value === 'income' ? 'Income' : 'Transfers'}</Text></Pressable>)}</ScrollView>
       {visible.length === 0 ? <CenteredState title={transactions.length ? 'No matching transactions' : 'No activity yet'} description={transactions.length ? 'Try another search or filter.' : 'Add your first transaction to start tracking.'} /> : <View style={styles.list}>{Object.entries(groups).map(([date, items]) => <View key={date}>
         <Text style={styles.group}>{date}</Text>
-        {items.map((transaction) => <Pressable accessibilityRole="button" key={transaction.id} onPress={() => onSelect?.(transaction)} style={styles.row}>
-          <View style={styles.transactionIcon}><AppIcon name={transactionGlyph(transaction)} size={18} color={colors.primaryText} /></View>
-          <Pressable accessibilityRole="button" accessibilityLabel={`Open category ${transaction.categoryId ?? transaction.type}`} disabled={!transaction.categoryId} onPress={() => transaction.categoryId && onCategorySelect?.(transaction.categoryId)} style={styles.copy}><Text style={styles.name}>{transaction.categoryId ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense')}</Text><Text style={styles.metadata}>{new Date(transaction.occurredAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</Text></Pressable>
+        {items.map((transaction) => { const categoryName = categories.find((category) => category.id === transaction.categoryId)?.name; return <Pressable accessibilityRole="button" key={transaction.id} onPress={() => onSelect?.(transaction)} style={styles.row}>
+          <View style={styles.transactionIcon}><AppIcon name={transactionGlyph(transaction, categories)} size={18} color={colors.primaryText} /></View>
+          <Pressable accessibilityRole="button" accessibilityLabel={`Open category ${categoryName ?? transaction.type}`} disabled={!transaction.categoryId} onPress={() => transaction.categoryId && onCategorySelect?.(transaction.categoryId)} style={styles.copy}><Text style={styles.name}>{categoryName ?? (transaction.type === 'income' ? 'Income' : transaction.type === 'transfer' ? 'Transfer' : 'Expense')}</Text><Text style={styles.metadata}>{new Date(transaction.occurredAt).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</Text></Pressable>
           <Text style={[styles.amount, transaction.type === 'income' && styles.income]}>{transaction.type === 'expense' ? '−' : transaction.type === 'income' ? '+' : ''}{formatMoney(transaction.money)}</Text>
-        </Pressable>)}
+        </Pressable>; })}
       </View>)}</View>}
     </ScrollView>
     <BottomTabBar activeTab="activity" onTabChange={onTabChange} />
