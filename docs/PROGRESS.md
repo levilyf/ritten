@@ -1,5 +1,13 @@
 # Scout Agent Progress
 
+## 2026-12-01 — Activity UI correction
+- Updated `src/finance/ActivityScreen.tsx` to match the documented Activity behavior more closely: newest-first ordering is fixed, the header control opens/closes search, and only confirmed transactions appear in the default activity list.
+- Removed pending/ignored status labels from the confirmed list; those records remain in the dedicated review flow.
+- Commits: `eeed2d0` (Activity search and confirmed-only list), `8709585` (remove obsolete review metadata).
+- GitHub Actions CI and Android APK workflows were triggered by the latest commit; both were pending when checked. No test/build result is claimed yet.
+- Visual sign-off remains blocked: `docs/reference/scout-15-screen-reference.png` is absent from the repository, and no Android screenshot comparison has been performed.
+- Exact next task: finish P3-07 by implementing the missing category detail flow, then run CI and Android validation.
+
 ## Current state
 
 - Expo / React Native application foundation and local finance vertical slice exist.
