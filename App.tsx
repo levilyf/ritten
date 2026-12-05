@@ -82,12 +82,13 @@ export default function App() {
     }).finally(() => setLoading(false));
   }, [manager]);
   useEffect(() => {
-    if (!supabaseAuthAdapter || loading) return;
+    const authAdapter = supabaseAuthAdapter;
+    if (!authAdapter || loading) return;
     let active = true;
     const handleCallback = async (url: string | null) => {
       if (!url || !url.includes('auth/callback')) return;
       try {
-        const nextSession = await supabaseAuthAdapter.completeEmailLink(url);
+        const nextSession = await authAdapter.completeEmailLink(url);
         if (!active) return;
         setVerification(false);
         setRecovery(false);
