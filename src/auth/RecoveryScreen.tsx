@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import * as Linking from "expo-linking";
 import { colors, radii, spacing, typography } from "../design/tokens";
 import { Field, PrimaryButton, Screen } from "../ui/primitives";
-import type { AuthAdapter, AuthSession } from "./contracts";
+import type { AuthAdapter } from "./contracts";
 import { testAuthAdapter } from "./testAdapter";
 import { validateEmail } from "./validation";
 
@@ -38,26 +38,15 @@ export function RecoveryScreen({ adapter = testAuthAdapter, onBack }: { adapter?
   </Screen>;
 }
 
-export function VerificationScreen({ adapter = testAuthAdapter, email, onBack, onVerified }: { adapter?: AuthAdapter; email: string; onBack?: () => void; onVerified?: (session: AuthSession) => void }) {
+export function VerificationScreen({ adapter = testAuthAdapter, email, onBack }: { adapter?: AuthAdapter; email: string; onBack?: () => void }) {
   const [message,setMessage]=useState<string|null>(null);
   const [loading,setLoading]=useState(false);
   const [cooldown,setCooldown]=useState(0);
   useEffect(()=>{if(!cooldown)return;const timer=setInterval(()=>setCooldown(value=>Math.max(0,value-1)),1000);return()=>clearInterval(timer);},[cooldown]);
   async function resend(){
     setLoading(true);setMessage(null);
-    try{await adapter.resendVerification();setMessage("A new verification link has been requested.");setCooldown(60);}
+    try{await adapter.resendVerification(email.trim().toLowerCase());setMessage("A new verification link has been requested.");setCooldown(60);}
     catch{setMessage("Could not resend the link. Try again.");}
-    finally{setLoading(false);}
-  }
-  async function check(){
-    setLoading(true);setMessage(null);
-    try{
-      const user=await adapter.verifyIdentity();
-      if(!user.emailVerified){setMessage("Your email is not verified yet. Open the link in your inbox.");return;}
-      const session=await adapter.refreshSession();
-      if(!session){setMessage("Verification was detected, but no active session was returned. Log in to continue.");return;}
-      onVerified?.(session);
-    }catch{setMessage("Verification is not complete yet. Open the email link, then try again.");}
     finally{setLoading(false);}
   }
   return <Screen style={styles.screen}>
@@ -65,12 +54,12 @@ export function VerificationScreen({ adapter = testAuthAdapter, email, onBack, o
     <View style={styles.content}>
       <View style={styles.iconWell}><Text style={styles.envelope}>✉</Text></View>
       <Text style={styles.title}>Verify your email</Text>
-      <Text style={styles.description}>We've sent a verification link to</Text>
+      <Text style={styles.description}>We've sent a confirmation link to</Text>
       <Text style={styles.email}>{email}</Text>
       {message?<Text accessibilityRole="alert" style={styles.message}>{message}</Text>:null}
       <PrimaryButton disabled={loading} onPress={()=>void Linking.openURL("mailto:")}>Open Email App</PrimaryButton>
       <Pressable accessibilityRole="button" disabled={loading||Boolean(cooldown)} onPress={resend} style={styles.resend}><Text style={styles.resendText}>{cooldown?"Resend link in "+cooldown+"s":"Resend link"}</Text></Pressable>
-      <Pressable accessibilityRole="button" disabled={loading} onPress={check} style={styles.check}><Text style={styles.checkText}>{loading?"Checking…":"I've verified my email"}</Text></Pressable>
+      <Text style={styles.message}>Open the email on this device and tap the confirmation link. Scout will open automatically when verification is complete.</Text>
     </View>
   </Screen>;
 }
@@ -88,5 +77,4 @@ const styles=StyleSheet.create({
  error:{color:colors.danger,...typography.metadata},
  backToLogin:{alignItems:"center",padding:12},backToLoginText:{color:colors.secondaryText,...typography.metadata},
  resend:{alignItems:"center",padding:10},resendText:{color:colors.secondaryText,...typography.metadata},
- check:{alignItems:"center",padding:8},checkText:{color:colors.primaryText,...typography.metadata},
 });
