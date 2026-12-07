@@ -9,9 +9,9 @@ const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const key = process.env.EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 const authStorage = {
-  getItem: (name: string) => SecureStore.getItemAsync(`scout.supabase.${name}`),
-  setItem: (name: string, value: string) => SecureStore.setItemAsync(`scout.supabase.${name}`, value, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY }),
-  removeItem: (name: string) => SecureStore.deleteItemAsync(`scout.supabase.${name}`),
+  getItem: (name: string) => SecureStore.getItemAsync(`ritten.supabase.${name}`),
+  setItem: (name: string, value: string) => SecureStore.setItemAsync(`ritten.supabase.${name}`, value, { keychainAccessible: SecureStore.WHEN_UNLOCKED_THIS_DEVICE_ONLY }),
+  removeItem: (name: string) => SecureStore.deleteItemAsync(`ritten.supabase.${name}`),
 };
 
 if ((url && !key) || (!url && key)) throw new Error('Supabase URL and publishable key must be configured together');

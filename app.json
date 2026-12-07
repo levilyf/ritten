@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Scout",
-    "slug": "scout",
-    "scheme": "scout",
+    "name": "Ritten",
+    "slug": "ritten",
+    "scheme": "ritten",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,7 +11,7 @@
       "supportsTablet": true
     },
     "android": {
-      "package": "com.levilyf.scout",
+      "package": "com.levilyf.ritten",
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/android-icon-foreground.png",

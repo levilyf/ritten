@@ -38,10 +38,10 @@ export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSucces
     finally { setLoading(false); }
   }
   return <Screen style={styles.screen}>
-    <View style={styles.brand}><Text style={styles.wordmark}>scout.</Text><Text style={styles.tagline}>KNOW YOUR MONEY.</Text></View>
+    <View style={styles.brand}><Text style={styles.wordmark}>ritten.</Text><Text style={styles.tagline}>CLIENT WORK, COLLECTED.</Text></View>
     <View style={styles.form}>
       <Text style={styles.title}>{isLogin ? 'Welcome back.' : 'Create account.'}</Text>
-      <Text style={styles.description}>{isLogin ? 'Log in to your Scout account.' : 'Join Scout and take control of your finances.'}</Text>
+      <Text style={styles.description}>{isLogin ? 'Log in to your Ritten business.' : 'Run client work and get paid in one place.'}</Text>
       {!isLogin ? <Field autoCapitalize="words" autoComplete="name" label="Name" onChangeText={setName} placeholder="Your name" value={name} /> : null}
       <Field autoCapitalize="none" autoComplete="email" keyboardType="email-address" label="Email address" onChangeText={setEmail} placeholder="you@example.com" value={email} />
       <Field autoComplete={isLogin ? 'password' : 'new-password'} label="Password" onChangeText={setPassword} placeholder={isLogin ? 'Enter your password' : 'Create a password'} secureTextEntry value={password} />
@@ -53,7 +53,7 @@ export function AuthScreen({ mode = 'login', adapter = testAuthAdapter, onSucces
       </Pressable>
       {isLogin ? <Text accessibilityRole="button" onPress={onForgotPassword} style={styles.forgot}>Forgot password?</Text> : null}
     </View>
-    <View style={styles.footer}><View style={styles.footerRule} /><Text accessibilityRole="button" onPress={onSwitchMode} style={styles.footerLink}>{isLogin ? 'New to Scout? Create account' : 'Already have an account? Log in'}</Text></View>
+    <View style={styles.footer}><View style={styles.footerRule} /><Text accessibilityRole="button" onPress={onSwitchMode} style={styles.footerLink}>{isLogin ? 'New to Ritten? Create account' : 'Already have an account? Log in'}</Text></View>
   </Screen>;
 }
 const styles = StyleSheet.create({

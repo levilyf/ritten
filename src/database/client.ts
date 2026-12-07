@@ -4,7 +4,7 @@ import { migrateDatabase } from './migrations';
 let databasePromise: Promise<SQLite.SQLiteDatabase> | undefined;
 
 export function openDatabase(): Promise<SQLite.SQLiteDatabase> {
-  databasePromise ??= SQLite.openDatabaseAsync('scout.db').then(async (db) => {
+  databasePromise ??= SQLite.openDatabaseAsync('ritten.db').then(async (db) => {
     await migrateDatabase(db);
     return db;
   });

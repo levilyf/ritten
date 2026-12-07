@@ -2,7 +2,7 @@ import * as SecureStore from 'expo-secure-store';
 import type { AuthSession } from './contracts';
 import type { SessionStore } from './session';
 
-const SESSION_KEY = 'scout.auth.session';
+const SESSION_KEY = 'ritten.auth.session';
 
 export const secureSessionStore: SessionStore = {
   async get() {

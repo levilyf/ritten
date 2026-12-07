@@ -8,7 +8,7 @@ export function AccountSettingsScreen({ onBack, onExport, onSignOut }: { onBack?
   <Pressable onPress={onBack} style={styles.back}><AppIcon name="chevron-left" size={22} color={colors.secondaryText} /></Pressable>
   <Text style={styles.title}>Account</Text>
   <View style={styles.card}>
-   <Pressable onPress={onExport} style={styles.row}><AppIcon name="download" size={18} color={colors.secondaryText} /><Text style={styles.label}>Export Your Data</Text><AppIcon name="chevron-right" size={18} color={colors.mutedText} /></Pressable>
+   {onExport ? <Pressable onPress={onExport} style={styles.row}><AppIcon name="download" size={18} color={colors.secondaryText} /><Text style={styles.label}>Export Your Data</Text><AppIcon name="chevron-right" size={18} color={colors.mutedText} /></Pressable> : null}
    <Pressable onPress={()=>Alert.alert('Delete account','Account deletion is not yet connected to the production deletion workflow. No data has been deleted.')} style={styles.row}><AppIcon name="trash-2" size={18} color="#C45B5B" /><Text style={styles.danger}>Delete Account</Text></Pressable>
   </View>
   <Pressable onPress={onSignOut} style={styles.signOut}><Text style={styles.signOutText}>Sign Out</Text></Pressable>

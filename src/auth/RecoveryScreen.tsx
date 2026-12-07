@@ -59,7 +59,7 @@ export function VerificationScreen({ adapter = testAuthAdapter, email, onBack }:
       {message?<Text accessibilityRole="alert" style={styles.message}>{message}</Text>:null}
       <PrimaryButton disabled={loading} onPress={()=>void Linking.openURL("mailto:")}>Open Email App</PrimaryButton>
       <Pressable accessibilityRole="button" disabled={loading||Boolean(cooldown)} onPress={resend} style={styles.resend}><Text style={styles.resendText}>{cooldown?"Resend link in "+cooldown+"s":"Resend link"}</Text></Pressable>
-      <Text style={styles.message}>Open the email on this device and tap the confirmation link. Scout will open automatically when verification is complete.</Text>
+      <Text style={styles.message}>Open the email on this device and tap the confirmation link. Ritten will open automatically when verification is complete.</Text>
     </View>
   </Screen>;
 }

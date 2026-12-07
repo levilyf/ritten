@@ -7,10 +7,10 @@ import { AppIcon, type IconName } from '../ui/Icon';
 
 const items: { key: Tab; label: string; icon: IconName }[] = [
   { key: 'home', label: 'Home', icon: 'home' },
-  { key: 'activity', label: 'Activity', icon: 'activity' },
-  { key: 'social', label: 'Social', icon: 'users' },
-  { key: 'budgets', label: 'Budgets', icon: 'pie-chart' },
-  { key: 'profile', label: 'Profile', icon: 'user' },
+  { key: 'clients', label: 'Clients', icon: 'users' },
+  { key: 'jobs', label: 'Jobs', icon: 'briefcase' },
+  { key: 'calendar', label: 'Calendar', icon: 'calendar' },
+  { key: 'more', label: 'More', icon: 'menu' },
 ];
 
 export function BottomTabBar({ activeTab, onTabChange }: { activeTab: Tab; onTabChange?: (tab: Tab) => void }) {
@@ -38,10 +38,24 @@ export function BottomTabBar({ activeTab, onTabChange }: { activeTab: Tab; onTab
   );
 }
 
-export function NavigationShell({ activeTab = 'home', onTabChange, homeContent, socialContent, profileContent, budgetsContent, activityContent }: {
-  activeTab?: Tab; onTabChange?: (tab: Tab) => void; homeContent?: ReactNode; socialContent?: ReactNode; profileContent?: ReactNode; budgetsContent?: ReactNode; activityContent?: ReactNode;
+export function NavigationShell({ activeTab = 'home', onTabChange, homeContent, clientsContent, jobsContent, calendarContent, moreContent }: {
+  activeTab?: Tab;
+  onTabChange?: (tab: Tab) => void;
+  homeContent?: ReactNode;
+  clientsContent?: ReactNode;
+  jobsContent?: ReactNode;
+  calendarContent?: ReactNode;
+  moreContent?: ReactNode;
 }) {
-  const content = activeTab === 'home' ? homeContent : activeTab === 'social' ? socialContent : activeTab === 'profile' ? profileContent : activeTab === 'budgets' ? budgetsContent : activityContent;
+  const content = activeTab === 'home'
+    ? homeContent
+    : activeTab === 'clients'
+      ? clientsContent
+      : activeTab === 'jobs'
+        ? jobsContent
+        : activeTab === 'calendar'
+          ? calendarContent
+          : moreContent;
   return (
     <Screen style={styles.screen}>
       <View style={styles.content}>{content}</View>

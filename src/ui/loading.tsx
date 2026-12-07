@@ -69,8 +69,8 @@ export function SkeletonText({ width = '65%', height = 12 }: { width?: Dimension
 export function LaunchLoading() {
   return (
     <View style={styles.launch}>
-      <Text style={styles.wordmark}>scout.</Text>
-      <Text style={styles.tagline}>KNOW YOUR MONEY.</Text>
+      <Text style={styles.wordmark}>ritten.</Text>
+      <Text style={styles.tagline}>CLIENT WORK, COLLECTED.</Text>
       <LoopingLoader size={28} />
     </View>
   );
@@ -178,22 +178,6 @@ export function ActivityLoadingSkeleton() {
       </View>
       <SkeletonText width={106} height={13} />
       {[0, 1, 2, 3, 4].map((item) => <SkeletonRow key={item} />)}
-    </View>
-  );
-}
-
-export function BudgetsLoadingSkeleton() {
-  return (
-    <View style={styles.screenSkeleton}>
-      <Skeleton width={118} height={25} />
-      <View style={styles.budgetCard}>
-        <SkeletonText width="35%" />
-        <Skeleton width={164} height={34} />
-        <Skeleton width="100%" height={8} radius={4} />
-        <View style={styles.balanceFooter}><Skeleton width={86} height={11} /><Skeleton width={38} height={11} /></View>
-      </View>
-      <Skeleton width={112} height={18} />
-      {[0, 1, 2, 3].map((item) => <SkeletonRow key={item} />)}
     </View>
   );
 }

@@ -7,7 +7,7 @@ export function ResetCompletionScreen({ onBack }: { onBack?: () => void }) {
     <Screen>
       <View style={styles.content}>
         <Text style={styles.title}>Check your email</Text>
-        <Text style={styles.description}>Use the reset link to choose a new password, then return to Scout.</Text>
+        <Text style={styles.description}>Use the reset link to choose a new password, then return to Ritten.</Text>
         <PrimaryButton onPress={onBack}>Back to login</PrimaryButton>
       </View>
     </Screen>
