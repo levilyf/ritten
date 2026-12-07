@@ -31,13 +31,14 @@ Canonical record of owner decisions. Update this file whenever decision made. Ne
 | D-016 | Proposal acceptance is not legal e-signature initially | Typed acceptance plus reviewed template disclosure; certified e-sign later if demand warrants. |
 | D-017 | Customer-hosted payment collection | No marketplace/custody model until licensed flow and unit economics proven. |
 | D-018 | Ritten shares Scout technical foundation | Reuse auth/session, SQLite migration pattern, money utilities, CI, APK workflow, design primitives; remove personal-finance UI/domain that does not fit. |
+| D-019 | Cloudflare Workers + D1 is hosted business data plane | Accepted in ADR 0001. Supabase Auth remains identity only; mobile SQLite is cache/outbox; KV non-authoritative; Queues/DO deferred; R2 requires owner activation. |
 
 ## Open decisions
 
 | ID | Decision needed | Why it matters | Safe work that can continue |
 |---|---|---|---|
-| O-001 | Exact Cloudflare hosted-data split | Workers API + D1 vs Hyperdrive/Postgres vs other | Domain model, API contracts, adapter interfaces, threat model |
-| O-002 | Local-first vs hosted-first for shared client data | Conflict semantics and offline behavior | Offline draft behavior, API contracts, outbox interface |
+| O-001 | Exact Cloudflare hosted-data split | **Resolved by D-019:** Workers API + D1 source of truth; Supabase Auth identity only. | Domain model, API contracts, adapter interfaces, threat model |
+| O-002 | Local-first vs hosted-first for shared client data | **Partially resolved by D-019:** hosted D1 is source of truth for shared records; mobile SQLite is cache/outbox and offline drafts only. Detailed conflict policy remains open. | Offline draft behavior, API contracts, outbox interface |
 | O-003 | Razorpay account and live payment activation | Payment collection requires account/config | Manual UPI request, reconciliation, provider-neutral payment interface |
 | O-004 | WhatsApp Business account, BSP, templates, spend | Meta approval and per-message cost | Consent model, template catalog, provider adapter, email fallback |
 | O-005 | Certified GSP/e-invoice provider | IRN/QR integration and compliance | GST invoice rules, PDF, offline/email delivery, tax summary |
