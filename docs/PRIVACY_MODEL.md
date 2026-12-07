@@ -1,89 +1,134 @@
-# Privacy and permissions model
+# Ritten Privacy and Permissions Model
 
-**Status:** Proposed baseline with mandatory authentication accepted.
+**Status:** Product baseline. Mandatory authentication accepted.
 
 ## 1. Default stance
 
-Scout handles highly sensitive financial information. Private is the default. A sent or accepted mutual friend request, like, or comment must never silently grant access to financial records or every post. Scout's initial relationship model is mutual friendship: both users must accept. There is no follower model in the initial release.
+Ritten stores business/client financial and communication data. Private is default. Client access is explicit, scoped, revocable, and limited to selected content.
 
-**Authentication is mandatory.** There is no guest mode. A user must sign up or log in before entering the main app. Authentication proves account access; it does not grant social sharing consent or permission to collect financial data.
+- Signed-out users may access welcome, auth, recovery, terms, privacy, and public lead/booking pages only.
+- All business, client, job, invoice, payment, document, and messaging data requires authenticated session and server-side authorization.
+- Authentication proves account access; it does not grant client access, sharing consent, messaging consent, or payment authority.
+- Friend/team relationships never grant blanket access to all business records.
+- Public client links use scoped random tokens, can expire, and are revocable.
 
 ## 2. Authentication boundaries
 
-- Signed-out users may access only welcome, sign-up, login, verification, recovery, terms, and privacy pages.
-- All finance, social, profile, settings, and notification data routes require an authenticated session.
-- Authorization must be enforced by the backend, not only by hidden client routes.
-- Session expiry must clear protected UI state and return the user to authentication.
-- Cached data must be partitioned by account and protected against display to another signed-in user.
-- Sign-out must revoke or invalidate the active session and remove sensitive in-memory state.
-- Account deletion must include identity, financial data, social content, backups/retention handling, and a clear completion state.
-- Email/password and Google sign-in are the approved methods.
-- Authentication provider, secure token storage, Google OAuth configuration, verification requirements, and multi-device session policy remain open.
-- Google sign-in must not silently merge two existing Scout accounts based only on an unverified matching email. Account linking requires a verified identity and a clear user-controlled flow.
+- Mandatory sign-up/login; no guest mode for internal data.
+- Email/password and Google sign-in via Supabase Auth.
+- No custom password storage.
+- Session tokens stored in platform secure storage.
+- Google account linking requires verified identity and explicit user-controlled flow.
+- Route guards are UX, not security.
+- Sign-out clears protected in-memory state and stops pending client-link mutations.
+- Account deletion includes identity, business data, client data, documents, invoices, payments, consents, queued work, and retention handling.
 
 ## 3. Data classes
 
 | Data | Default |
 |---|---|
-| Username and chosen profile details | Visible according to profile setting |
-| Friend relationship | Visible to the parties involved |
-| Manually authored purchase post | Unpublished/private until the author selects an audience; then visible only to authorized recipients |
-| Individual transaction | Private |
-| Spending category totals | Private |
-| Account balance and account identifiers | Private |
-| Income, debt, and liabilities | Private |
-| Raw SMS/notification text | Must never leave the device; ingestion itself requires separate approval |
-| Authentication secrets and tokens | Never exposed to other users |
+| Business profile and brand | Workspace members only |
+| Client contact details | Workspace members; never public by default |
+| Client inquiry notes | Workspace members |
+| Proposal and contract | Workspace members; client only through explicit link/block |
+| Issued invoice and payment records | Workspace members; client only through explicit link/block |
+| Internal notes, margin, pipeline, task assignment | Workspace members; never client-visible |
+| Client portal access token | Client only; revocable; scoped |
+| WhatsApp/email consent | Workspace members; audit only |
+| Payment gateway credentials | Workspace owner/admin; never client-visible |
+| Bookkeeper access | Financial read/export scope only |
+| Activity/audit log | Workspace scoped; immutable for sensitive events |
 
-## 4. Sharing permissions
+## 4. Client link permissions
 
-- Sharing must be opt-in and clearly scoped.
-- Preview the exact content and audience before publishing.
-- One-off sharing must not enable ongoing sharing.
-- Ongoing sharing must name the data type, time range, audience, and duration or renewal behavior.
-- Users must be able to revoke access.
-- Removing a friend should stop future access to friend-only content.
-- Revocation cannot guarantee deletion of content another person has already seen or independently captured; explain this honestly.
-- Do not include balances, raw messages, account identifiers, or full transaction histories in social payloads.
+Every client-facing link has:
 
-## 5. Transaction review privacy
+- Resource scope: specific proposal, contract, invoice, payment request, booking, file set, or combined pack.
+- Expiry.
+- Revocation.
+- Optional client identity check.
+- Optional read-only vs action scope.
+- Access audit.
 
-- Automatically detected records remain pending until the user confirms them.
-- Pending/ignored records must not enter social feeds.
-- Only a confirmed record may be offered as an optional source when composing a purchase post; the user must separately select each field and audience, preview the exact post, and publish. Manual purchase posts may also be created without linking a transaction.
-- Never infer consent to share from consent to detect or import.
-- Avoid collecting more message/notification content than strictly needed.
-- The data source, Android permission flow, retention, and on-device parsing design remain open and must be reviewed before implementation.
+Default excludes internal notes, pipeline, margin, automation, team, billing, and integration data.
 
-## 6. Social safety
+## 5. Sharing and visibility
 
-Before launching a social feed, design:
-- Block and report.
-- Friend request limits and spam prevention.
-- Username impersonation and account recovery protections.
-- Comment/reaction controls.
-- Content removal and moderation process.
-- Rate limits and abuse monitoring that avoid exposing private financial data.
-- Account deletion and data export behavior.
+- Visibility set per block/item, not globally.
+- Preview exact client-visible content before sending.
+- Revoke access to future reads.
+- Revocation cannot erase material already downloaded/viewed; state honestly.
+- Never expose another client's data by guessed ID or relation.
+- File downloads use short-lived signed URLs.
+- Client upload files scanned and scoped before availability.
 
-## 7. Security requirements
+## 6. Messaging privacy
 
-- Enforce authorization on the server, not only in the client UI.
-- Use least-privilege access and per-user data isolation.
-- Validate ownership for every transaction, post, and friend relationship.
-- Protect credentials and session tokens.
-- Encrypt network traffic and sensitive stored data using an approved platform-appropriate design.
-- Avoid logging financial payloads, raw messages, tokens, or identifiers.
-- Use synthetic fixtures in development and tests.
-- Define retention, backup, deletion, and incident-response behavior before production.
+- WhatsApp contact requires recorded opt-in before subsequent business messages.
+- Store source, timestamp, category, template version, and revocation.
+- Utility templates for transactional messages.
+- Marketing messages excluded initially.
+- STOP suppression is immediate and auditable.
+- Message body avoids unnecessary sensitive details; use deep link.
+- Email unsubscribe applies to non-transactional messages only.
+- Provider delivery receipts stored without message body in logs.
 
-## 8. Architecture/security decisions
+## 7. Payment and invoice privacy
 
-- Local-first behavior with SQLite as the device source of truth is accepted.
-- Cloudflare is the only approved backend ecosystem; exact services, remote data layout, and sync protocol remain open.
-- Authentication methods are email/password and Google; provider and native session implementation remain open.
-- Sync conflict handling, offline deletion semantics, remote backup, and multi-device behavior require an approved design.
-- Any financial detection/import source and related Android permissions require separate approval.
-- Legal/privacy review is required for India and every additional launch jurisdiction.
+- Ritten does not store card/UPI credentials.
+- Gateway references are opaque and scoped.
+- Payment requests, invoices, receipts, and refund records are business-authorized.
+- Client can access only explicitly shared invoice/payment request.
+- Bookkeeper can read financial data without editing client communication.
+- Payment writes, reconciliation, refund, and status overrides are audited.
 
-Raw SMS/notification text must never leave the device. Do not use production financial data until security, retention, deletion, and privacy requirements are reviewed.
+## 8. GST and invoice privacy
+
+- GSTIN, legal address, tax registrations, and financial reports are workspace-scoped.
+- Client-visible invoice may expose required invoice details only.
+- Internal margin, cost, and payment fee reports remain internal.
+- E-invoice payload/IRN handling follows certified provider policy and access control.
+- Invoice export/retention follows applicable law.
+
+## 9. Tenant and role boundaries
+
+- Every query scoped by business/workspace and role.
+- Server verifies ownership on all reads/writes.
+- Collaborator access limited to assigned jobs plus needed client records.
+- Bookkeeper read/export scope separated from marketing/content permissions.
+- Owner-only actions: membership, destructive business actions, ownership transfer, integration credentials.
+- Cross-workspace ID access returns not found, not disclosure of another tenant’s record.
+- Tests cover cross-tenant and role-boundary failures.
+
+## 10. Security requirements
+
+- Encrypt network traffic and provider credentials.
+- Least-privilege service credentials.
+- Validate ownership, role, state transition, and input at server boundary.
+- Idempotency on all money and external side-effect writes.
+- Signed/verified provider webhooks with replay window and deduplication.
+- Rate limits on auth, public links, uploads, forms, and provider calls.
+- Logs exclude document bodies, invoice details, contact data, tokens, and sensitive provider payloads.
+- Synthetic fixtures only in development and tests.
+- Backup, restore, deletion, retention, and incident response defined before production.
+- Secrets only in approved environment/secret stores; never repository or client bundle.
+
+## 11. DPDP and retention
+
+- Notice at sign-up and business creation.
+- Consent ledger for optional marketing/WhatsApp categories.
+- Data inventory and purpose mapping.
+- Access, correction, erasure, and grievance flows.
+- Processor contracts with email, WhatsApp, cloud, payment, and e-invoice providers.
+- Retention periods per data class; financial records follow law.
+- Account export before deletion where technically feasible.
+- Production legal texts require qualified review; agent draft is not legal advice.
+
+## 12. Architecture/decision boundaries
+
+- Supabase Auth identity only; business data hosted under approved Cloudflare architecture.
+- Exact hosted-data split remains open until O-001.
+- Local cache stores only data for authenticated user/workspace and clears on sign-out/deletion.
+- Shared client data never trusts local cache as authoritative after sync conflict.
+- Razorpay/WhatsApp/GSP providers remain behind adapters.
+- No real client/payment data during development.

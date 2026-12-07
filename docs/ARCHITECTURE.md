@@ -1,224 +1,413 @@
-# Scout Architecture Blueprint
+# Ritten Architecture Blueprint
 
-**Status:** SQLite local-first and Cloudflare-only constraints are approved. Supabase Auth Free is selected for identity only; production auth setup and Cloudflare service/sync decisions remain gated.  
-**Purpose:** Give agents stable technical boundaries without prematurely selecting vendors or creating infrastructure.
+**Status:** Product and privacy requirements accepted. Exact hosted-data split remains open (O-001/O-002).
 
 ## 1. Approved constraints
 
-- Android-first Expo / React Native application.
+- Android-first Expo / React Native / TypeScript.
 - Strict TypeScript.
-- Local-first application behavior.
-- SQLite is the on-device source of truth for the active device's user-owned finance data.
-- Cloudflare is the only approved backend ecosystem.
-- Raw SMS/notification text must never leave the device.
-- All money is represented as integer minor units (paise for INR), never floating point.
-- Authentication is mandatory: email/password and Google sign-in.
-- No guest access to app data.
-- Use synthetic data only during development.
+- Mandatory authentication: email/password and Google through Supabase Auth.
+- No guest access to internal business data.
+- Client links scoped, expiring, revocable.
+- Cloudflare is backend ecosystem.
+- Supabase Auth identity only; business data hosted under approved Cloudflare architecture.
+- Integer minor units for money; INR uses paise.
+- GST-native invoice and payment rules.
+- Clean-room implementation.
+- Synthetic fixtures only during development.
 
-These constraints do not approve a specific Cloudflare product, authentication vendor, sync protocol, or production deployment.
+These constraints do not approve a specific D1/Postgres split, provider, or production deployment.
 
-## 2. Proposed system boundaries
+## 2. System boundaries
 
 ### Mobile application
-Responsibilities:
-- UI and navigation.
-- Authentication client adapter.
-- Local SQLite persistence.
-- Domain calculations and validation.
-- Offline-first user workflows.
-- Sync queue and conflict presentation.
-- Secure handling of credentials and device-only sensitive source data.
-- User consent and permission UX.
 
-The UI must not contain database SQL, provider-specific auth logic, or direct Cloudflare request details. Use typed interfaces and adapters.
+- UI/navigation.
+- Supabase Auth adapter.
+- SQLite cache/outbox for offline-capable local actions.
+- Domain calculations/validation.
+- Provider adapters for payment, messaging, calendar, e-invoice.
+- Client-link rendering.
+- Consent capture and display.
+- Never stores raw provider secrets or trusts local state for authorization.
 
 ### Domain layer
-Responsibilities:
-- Money and currency types.
-- Accounts, transactions, categories, budgets, goals, profiles, friends, posts, and permissions.
-- Transaction state transitions.
-- Validation and business rules.
-- Financial aggregations.
-- Use-case services independent of React Native and vendor SDKs.
 
-### Local data layer
-- SQLite schema and versioned migrations.
-- Repositories per domain.
-- Account-scoped queries.
-- Transaction boundaries for multi-record financial operations.
-- Persistence tests and migration tests.
-- Local database is authoritative for local user actions and offline state.
+Pure TypeScript, provider-independent:
 
-### Remote boundary
-Cloudflare-only backend ecosystem is the approved constraint. Exact services and responsibilities require an approved architecture decision.
+- Company, membership, role.
+- Contact, inquiry, consent.
+- Service, pipeline, job.
+- Proposal, contract, document/version/state.
+- Invoice, line item, tax split, state.
+- Payment, allocation, refund, dispute.
+- Booking, availability.
+- Automation recipe/run.
+- Money, GST calculations, validation, idempotency.
 
-Potential responsibilities to evaluate:
-- Auth-adjacent API/session verification.
-- Remote user/profile/social data.
-- Encrypted sync transport and remote copies of user-owned records.
-- Media storage.
-- Rate limiting and abuse protection.
-- Server-side authorization and audit records.
+### SQLite local data layer
 
-Do not assume D1, Workers, R2, Durable Objects, or any other specific product is approved until the service selection ADR is accepted.
+- Versioned migrations.
+- Repository per domain.
+- Business/role-scoped queries.
+- Client-safe projections.
+- Outbox for offline mutations.
+- Local cache metadata for remote sync.
+- Account/business partitioning.
+- Signed-out purge and account deletion.
+
+### Cloudflare remote boundary
+
+Potential responsibilities:
+
+- Public client-link API and routing.
+- Authenticated business API.
+- Server authorization.
+- Remote source of truth for shared client data.
+- Durable business data, documents, audit, consents, automation runs.
+- Webhook ingress and provider adapters.
+- Scheduled reminders.
+- File storage/signed access.
+- Email/WhatsApp/payment/e-invoice integrations.
+- Rate limiting and abuse controls.
+- Public API later.
+
+Exact service selection open. Prefer boring, verifiable primitives over premature distributed design.
 
 ### Sync engine
-Sync is a separate subsystem, not a side effect hidden inside screens.
+
+Separate subsystem, not hidden in screens.
 
 Requirements:
-- Stable IDs generated client-side.
-- Per-account sync namespace.
+
+- Stable client-generated IDs.
+- Per-business sync namespace.
 - Outbox for local mutations.
-- Retry with bounded exponential backoff and jitter.
+- Bounded exponential backoff with jitter.
 - Idempotency keys for remote writes.
 - Version/revision metadata.
 - Explicit conflict policy per entity.
-- Tombstones for deletion propagation.
-- Never sync raw SMS/notification text.
-- Do not sync secrets or provider tokens as ordinary app records.
-- Sign-out/account switch must prevent cross-account queue leakage.
-- Offline edits remain usable locally and visibly pending sync.
-- Server authorization is required for all remote reads/writes.
+- Tombstones for deletion.
+- Server authorization for all remote operations.
+- Offline drafts remain local until acknowledged.
+- Money/permission changes never use blind last-write-wins.
+- Sign-out/business switch prevents cross-tenant queue leakage.
 
-Conflict strategy must be documented per entity before sync ships. Do not apply blind last-write-wins to financial transactions or permission changes.
-
-## 3. Suggested workspace boundaries
-
-Preserve the existing repository structure where possible. A possible future shape:
+## 3. Proposed workspace
 
 ```text
-apps/
-  mobile/                 Expo / React Native application
+app/                         Expo / React Native app
 packages/
-  domain/                 Pure domain types and use cases
-  database/               SQLite schema, migrations, repositories
-  design-system/          Shared tokens and native UI primitives
-  validation/             Shared schemas and validation
-  sync/                   Outbox, sync protocol, conflict handling
-  api-contracts/           Typed remote contracts
+  domain/                    pure types, GST, money, state machines
+  validation/                shared schemas
+  api-contracts/             request/response types
+  sync/                      outbox, protocol, conflict handling
+  ui/                        shared primitives
 functions/
-  cloudflare/              Cloudflare worker entrypoints (only after approval)
+  api/                       Cloudflare Worker API
+  webhooks/                  provider ingress
+  jobs/                      reminders/automation execution
+  migrations/                hosted DB migrations
 docs/
-  ...
+  screens/                   Ritten screen contracts
+  research/                  competitive/product research
 ```
 
-This is a target boundary, not permission to create every package immediately. Introduce a package only when a real dependency boundary exists.
+Introduce package only when real dependency boundary exists. One app package is acceptable until boundaries justify split.
 
-## 4. Domain model baseline
+## 4. Domain model
 
-Use stable opaque IDs (UUID/ULID choice can be made as a reversible implementation decision and recorded). Store timestamps in UTC; render in the user's locale/time zone. Store currency explicitly on each money-bearing record.
+### Company/business
 
-### User and identity
-- User: id, email identity reference, display name, username, avatar reference, created/updated timestamps.
-- Profile visibility settings.
-- Authentication identities belong to the auth provider, not a homemade password table.
+- id, owner_user_id, legal_name, display_name, gstin, address, state_code.
+- brand_json, default_currency, default_tax_profile_id.
+- invoice_series configuration.
+- created_at, updated_at.
 
-### Account
-- id, owner_user_id, name, type, currency, opening balance, opening-balance date, archived_at, created_at, updated_at.
-- Manually tracked accounts must never be represented as connected bank accounts.
+### Membership
 
-### Transaction
-- id, owner_user_id, account_id, type (expense/income/transfer), amount_minor, currency, category_id, merchant/description, occurred_at, note, status, source, created_at, updated_at, deleted_at.
-- Transfers use a paired transfer representation or equivalent invariant so the source and destination are reconciled without counting as income/expense.
-- Store original amount and currency. Currency display preference must not rewrite historical records.
+- company_id, user_id, role, status, invited_by, timestamps.
 
-### Detection candidate
-- id, owner_user_id, source_type, source_reference_hash or safe local reference, amount candidate, merchant candidate, occurred_at candidate, state, confidence metadata, review timestamps.
-- Do not store raw message body in remote data.
-- Sensitive source payload remains device-only and should be minimized even locally.
-- Candidate lifecycle: pending → confirmed OR ignored; edits are applied before confirmation and preserved in audit metadata where appropriate.
-- State transitions are idempotent and tested.
+### Contact
 
-### Budget
-- id, owner_user_id, name, amount_minor, currency, period, category scope, start/end, created_at, updated_at.
+- id, company_id, name, email, phone, gstin, address, state_code.
+- tags, source, notes.
+- consent references not embedded ad hoc.
+- timestamps, archived_at.
 
-### Savings goal
-- id, owner_user_id, name, target amount/currency, target date, status.
-- Contributions are separately represented allocations and are not expenses.
+### Inquiry
 
-### Social
-- Profile, friend request/relationship, post, post media reference, reaction, comment, report, block, sharing grant, sharing audit.
-- Friendship and sharing grants are separate entities.
-- Shared financial data is a minimized snapshot or permission-checked projection, never a direct public transaction record.
-- Every sharing grant has scope, audience, fields, period/duration, created_at, revoked_at.
+- id, company_id, contact_id, stage_id, source, subject, notes, value_minor, currency.
+- converted_job_id.
+- timestamps, archived_at.
 
-This is a conceptual model. Final schema and migrations require a reviewed data-model task and provider/backend decision.
+### Pipeline and stage
 
-## 5. Money rules
+- pipeline: id, company_id, name, is_default.
+- stage: id, pipeline_id, name, position, probability, category.
 
-- INR amount unit: integer paise.
-- Never use JS floating-point values for arithmetic or persisted money.
-- Parse and format using decimal-safe utilities.
-- Currency is mandatory on each account and transaction.
-- Do not sum different currencies without an explicit conversion source, timestamp, and display-only conversion policy.
-- Transfers do not affect income/expense totals.
-- Pending/ignored detections are excluded from all confirmed aggregates.
-- Correcting a confirmed transaction must update aggregates exactly once.
-- Use tests for rounding, parsing, formatting, large values, and currency mismatch.
+### Service
 
-## 6. Authentication boundaries
+- id, company_id, name, description, unit, default_price_minor, currency.
+- tax_rate, tax_type, hsn_sac, deposit_percentage.
+- active/archived, timestamps.
 
-Approved methods: email/password and Google.
+### Job
 
-Not yet selected:
-- Auth provider.
-- Native OAuth implementation.
-- Secure token storage mechanism.
-- Email verification policy.
-- Multi-device session/revocation policy.
+- id, company_id, contact_id, stage_id, service_id, title.
+- value_minor, currency, due_at, timezone, status.
+- client_visible_fields.
+- timestamps, archived_at/cancelled_at.
 
-Requirements:
-- Provider SDK behind an adapter.
-- No custom password storage.
-- Secure native session storage using a platform-appropriate approved library.
-- No token in logs, AsyncStorage as plain text, source control, or analytics.
-- Google account linking must require verified identity and explicit user-controlled linking.
-- Backend authorization on every protected remote resource.
-- Route guards are UX, not the security boundary.
-- Sign-out clears protected memory, local cache access, and queued requests for the active identity.
-- Account deletion includes remote and local data lifecycle.
+### Document and version
 
-Do not implement a fake auth provider and call it production authentication. Mock auth may be used only in isolated tests or an explicitly labeled development preview.
+- document: id, company_id, job_id, type, status, current_version_id, expiry_at.
+- version: id, document_id, version, content_json, render_path, content_hash, template_version.
+- response: id, version_id, field_key, value_json, actor, accepted_at, ip/user agent metadata.
 
-## 7. Security and privacy boundaries
+Issued/sent versions immutable.
 
-- Default private.
-- Server validates owner identity and resource ownership.
-- Every query is account/user scoped.
-- Least privilege for service credentials.
-- TLS for remote traffic.
-- Approved encryption at rest for local and remote sensitive data.
-- No raw financial payloads in logs, crash reports, analytics, or support events.
-- No real user financial data in tests or screenshots.
-- Do not request SMS, notification, contacts, or bank permissions before feature approval.
-- No financial sharing without an explicit grant.
-- Revocation must stop future reads.
-- Block/report and abuse controls are prerequisites to social release.
+### Invoice
 
-## 8. Testing architecture
+- id, company_id, job_id, number, financial_year, issue_date.
+- status, currency, subtotal_minor, discount_minor, tax_minor, total_minor.
+- recipient_gstin, place_of_supply, state_code, reverse_charge.
+- issued_at, cancelled_at, credit_note_for_id.
+- immutable after issue except explicit state transitions and linked notes.
 
-Required layers:
-- Pure unit tests for money, validation, state machines, aggregations, permissions.
-- SQLite repository and migration tests.
-- Auth adapter and route guard tests.
-- Sync outbox, retries, idempotency, conflict, account isolation tests.
-- API authorization tests once remote APIs exist.
-- React Native component and navigation tests.
-- Android end-to-end smoke tests for critical journeys.
-- Screenshot regression tests for the 15-screen reference where tooling permits.
+### Invoice line item
 
-No real credentials, bank data, or SMS/notification content in fixtures.
+- id, invoice_id, service_id, description, hsn_sac, quantity, unit.
+- rate_minor, taxable_value_minor, tax_rate, tax_type, cgst_minor, sgst_minor, igst_minor, total_minor.
 
-## 9. Architecture decision gates
+### Payment request and payment
+
+- payment_request: id, company_id, invoice_id, job_id, amount_minor, due_at, provider, provider_ref, status.
+- payment: id, company_id, provider, provider_ref, method, status, amount_minor, received_at.
+- allocation: payment_id, invoice_id, amount_minor.
+- refund/dispute represented explicitly, never by editing original amount.
+
+### Booking
+
+- id, company_id, job_id, host_user_id, session_type_id, starts_at, ends_at, timezone, status, meeting_url.
+
+### Consent
+
+- id, company_id, contact_id, channel, category, source, captured_at, revoked_at, evidence_ref.
+
+### Activity/audit
+
+- id, company_id, job_id, actor_id, event_type, entity_type, entity_id, metadata_json, created_at.
+- Sensitive events immutable.
+
+### Automation
+
+- recipe: id, company_id, recipe_key, enabled, config_json.
+- run: id, recipe_id, job_id, status, next_run_at, attempts, last_error, idempotency_key.
+- step execution records retained.
+
+### Files
+
+- id, company_id, job_id, storage_key, mime, bytes, scan_status, uploaded_by, expires_at.
+
+### Outbox/idempotency
+
+- outbox_event: id, company_id, type, payload_json, status, available_at, attempts.
+- idempotency_record: company_id, key, request_hash, response_status, response_json, expires_at.
+
+## 5. Money and tax rules
+
+- All amounts integer minor units.
+- Parse/format decimal-safe.
+- Currency explicit.
+- No summing different currencies without explicit rate/source/timestamp.
+- Issued invoice snapshots rate, taxable value, tax components, and place-of-supply.
+- Tax amount computed from stored integer rate basis or tax component fields with deterministic rounding.
+- Intra-state versus inter-state determined from supplier place and place of supply.
+- Credit/debit notes reference issued invoice.
+- Invoice number unique within company and financial year.
+- Payment allocation cannot exceed payment or invoice remainder.
+- Pending/processing/overdue states do not mutate issued totals.
+- Tests cover rounding boundaries, GST splits, invoice numbering, partial payments, refunds, currency mismatch.
+
+## 6. API design
+
+### Internal authenticated API
+
+`/api/v1` JSON API. Session auth for app, service auth for workers.
+
+```text
+GET    /companies/current
+PATCH  /companies/current
+GET    /companies/current/members
+POST   /companies/current/members
+
+GET    /contacts
+POST   /contacts
+GET    /contacts/{id}
+PATCH  /contacts/{id}
+
+GET    /inquiries
+POST   /inquiries
+PATCH  /inquiries/{id}
+
+GET    /services
+POST   /services
+PATCH  /services/{id}
+
+GET    /jobs
+POST   /jobs
+GET    /jobs/{id}
+PATCH  /jobs/{id}
+POST   /jobs/{id}/stage
+
+GET    /documents
+POST   /documents
+POST   /documents/{id}/send
+POST   /documents/{id}/accept
+POST   /documents/{id}/view
+GET    /documents/{id}/versions
+
+GET    /invoices
+POST   /invoices
+GET    /invoices/{id}
+POST   /invoices/{id}/issue
+POST   /invoices/{id}/credit-note
+POST   /invoices/{id}/payment-request
+
+GET    /payments
+POST   /payments/{id}/reconcile
+GET    /payments/{id}/allocations
+POST   /payments/{id}/allocations
+
+GET    /consents
+POST   /consents
+POST   /consents/{id}/revoke
+
+GET    /availability
+GET    /bookings
+POST   /bookings
+
+GET    /automation-recipes
+PATCH  /automation-recipes/{id}
+GET    /automation-runs
+
+GET    /reports/outstanding
+GET    /reports/tax-summary
+
+POST   /webhooks/razorpay
+POST   /webhooks/whatsapp
+POST   /webhooks/calendar
+```
+
+### Public client-link API
+
+```text
+GET    /c/{token}
+POST   /c/{token}/accept
+POST   /c/{token}/questions
+POST   /c/{token}/files
+POST   /c/{token}/pay
+```
+
+Every public route checks token scope, expiry, revocation, and allowed action.
+
+### Conventions
+
+- `Idempotency-Key` on create/issue/payment/action writes.
+- Cursor pagination; stable `(created_at,id)` ordering.
+- Error envelope: type, title, status, code, detail, field_errors, request_id.
+- Optimistic concurrency via version.
+- Money integer paise plus currency.
+- Time UTC plus business timezone.
+- Filtering uses allowlist and rejects unknown filters.
+- Audit actor/request ID/before-after for sensitive changes.
+- Webhooks verify raw-body signature, timestamp, event ID dedupe.
+
+## 7. Hosted-data options to evaluate
+
+| Option | Strength | Cost/risk |
+|---|---|---|
+| Workers + D1 | Native Cloudflare, simple SQL, low ops | SQLite semantics; fewer advanced Postgres features; ecosystem limits |
+| Workers + external Postgres via Hyperdrive | Full Postgres/RLS, mature | Adds database ecosystem; connection/ops; owner approval needed |
+| Workers + Durable Objects | Strong consistency for per-business coordination | More complex; cost at scale; unnecessary for CRUD-first |
+| Workers + KV | Edge cache/read models | Not source of truth; consistency weak |
+
+Recommendation to evaluate first: **Workers API + one relational hosted database + object storage + Queue + Cron**, with exact relational target decided by O-001. Do not split business data across D1, KV, and Durable Objects without proven need.
+
+## 8. Payment and messaging architecture
+
+### Payment adapter
+
+- `createPaymentRequest`, `getPaymentStatus`, `verifyWebhook`, `createRefund`.
+- Razorpay implementation behind adapter.
+- Manual reconciliation path works without provider.
+- Provider reference unique per company.
+- Webhook event IDs deduplicated.
+
+### Messaging adapter
+
+- `sendTemplate`, `sendEmail`, `getDeliveryStatus`.
+- Consent checked before send.
+- Template version recorded.
+- Utility category default.
+- Provider errors isolated and retried.
+
+### Automation runner
+
+- Recipes compile to ordered steps.
+- Durable run state.
+- Wait until timestamp/event.
+- Idempotent external side effect.
+- Bounded retry.
+- Approval step support.
+- Failure visible to owner.
+
+## 9. Auth boundaries
+
+- Supabase Auth adapter.
+- No fake production auth.
+- Backend verifies Supabase JWT and claims.
+- API derives company membership from server session, never accepts arbitrary company_id from client without authorization.
+- Public client tokens stored hashed, scoped, revocable.
+- Sensitive routes rate-limited.
+
+## 10. Security/privacy boundaries
+
+- Private default.
+- Server validates company, role, ownership, visibility.
+- Every query business-scoped.
+- Least privilege service credentials.
+- TLS and encrypted provider credentials.
+- No client/payment/document bodies in logs.
+- Synthetic fixtures only.
+- Retention and deletion before production.
+- Public links non-enumerable, scoped, expiring.
+
+## 11. Testing architecture
+
+- Pure unit tests: money, GST, state transitions, permissions, idempotency, allocations.
+- Repository/migration tests.
+- API authorization and tenant-isolation tests.
+- Webhook replay/duplicate tests.
+- Public-link scope/expiry/revocation tests.
+- Automation runner tests.
+- React Native component/navigation tests.
+- Android end-to-end critical journey tests.
+- Screenshot regression tests for Ritten screens when reference exists.
+
+No real credentials, client data, payment data, or WhatsApp content in fixtures.
+
+## 12. ADR gates
 
 Create/update ADRs before:
-- Selecting auth provider.
-- Selecting Cloudflare services.
-- Defining remote source-of-truth and sync conflict rules.
-- Adding sensitive ingestion permissions.
-- Choosing media storage and moderation infrastructure.
-- Shipping social financial sharing.
-- Making destructive schema changes.
 
-Until an ADR is approved, build provider-independent interfaces, local functionality, synthetic fixtures, and tests that do not lock in the decision.
+- Selecting exact hosted relational database and Cloudflare service split.
+- Defining local/remote sync conflict policy.
+- Activating Razorpay live payments.
+- Activating WhatsApp Business messaging.
+- Selecting GSP/e-invoice provider.
+- Public API launch.
+- Production deployment and domain.
+- Adding new analytics/AI vendor.
+- Destructive schema/data operations.

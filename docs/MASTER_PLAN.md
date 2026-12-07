@@ -1,271 +1,328 @@
-# Scout Master Plan
+# Ritten Master Plan
 
-**Purpose:** This is the single project-level plan for product, engineering, design, quality, and release. It tells an AI coding agent what Scout is, what to build, in what order, what not to invent, and how to prove work is complete.
+**Purpose:** Single project-level plan for Ritten product, engineering, design, quality, and release. Defines what to build, in what order, what not to invent, and how to prove completion.
 
-**Project:** Scout  
-**Tagline:** Know your money.  
-**Positioning:** Free, open-source, India-first personal-finance app with a privacy-first social layer and an international-ready foundation.  
-**Platform priority:** Android first.  
-**Repository:** `levilyf/scout`
+**Project:** Ritten  
+**Positioning:** India-first client operations platform for independent consultants and service studios.  
+**Repository:** `levilyf/ritten`  
+**Competitive target:** HoneyBook, clean-room India-first equivalent.  
+**Source of truth for gaps:** `docs/research/HONEYBOOK_INDIA_TEARDOWN.md`.
 
 ## 1. Source-of-truth hierarchy
 
-When documents disagree, use this order:
-
-1. Explicit owner decisions recorded in `docs/DECISIONS.md`.
-2. Product and privacy requirements in `docs/PRODUCT_SPEC.md` and `docs/PRIVACY_MODEL.md`.
-3. The mandatory screen-by-screen visual contract in `docs/UI_REFERENCE_SPEC.md`.
+1. Explicit owner decisions in `docs/DECISIONS.md`.
+2. Product, money, and privacy requirements in `docs/PRODUCT_SPEC.md` and `docs/PRIVACY_MODEL.md`.
+3. Visual contract in `docs/UI_REFERENCE_SPEC.md` and `docs/DESIGN_SYSTEM.md`.
 4. Technical boundaries in `docs/ARCHITECTURE.md`.
-5. Execution order and task status in `docs/EXECUTION_BACKLOG.md`.
+5. Execution order and status in `docs/EXECUTION_BACKLOG.md`.
 6. Shared visual tokens in `docs/DESIGN_SYSTEM.md`.
 7. This master plan and `AGENTS.md`.
 
-If two approved requirements conflict, do not silently pick one. Record the conflict in `docs/DECISIONS.md` and stop only the affected task. Continue independent work.
+Conflicts get recorded in `docs/DECISIONS.md`; never silently choose.
 
 ## 2. Product vision
 
-Scout helps people understand, organize, and improve their finances. It combines practical personal finance tools with a social layer where people can deliberately share purchases, goals, progress, and financial milestones.
+Ritten turns fragmented service-business admin into one client flow:
 
-The primary social experience is a purchase-first feed: people share purchases they choose to show their mutual friends, with optional photos, captions, categories, and exact amounts. This is a user-authored social post, not a transaction feed. Mutual friendship requires both users to accept a request. Friendship never grants blanket access to financial records or posts; each post has its own explicit audience and field selection.
+> **Inquiry → proposal → contract → GST invoice → UPI payment → follow-up.**
 
-The social layer must not reward overspending, shame people, or expose private financial information. Do not rank people by money spent or encourage larger purchases. Saving, budgeting, debt reduction, learning, and consistency remain valued in the finance product, but the initial Social feed is intentionally focused on purchase posts. Any future non-purchase social format requires a separate product decision.
+Users see one client/job record. Clients receive one branded mobile link. Money moves through UPI-first rails. Every reminder happens where Indian businesses already talk: WhatsApp and email.
 
-### Product principles
+Ritten does not copy HoneyBook. It reproduces equivalent user outcomes using original data models, workflows, UI, and copy. It deliberately omits HoneyBook breadth until Ritten proves retention in one segment.
 
-- Private by default.
-- User control over automation.
-- Financial correctness over visual polish.
-- Explainable transaction detection and review.
-- Friendship is not financial-data permission.
-- Sharing is explicit, scoped, previewable, and revocable.
-- No dark patterns, shame loops, or pressure to spend.
-- Free and open-source product direction; do not add subscriptions, paywalls, or monetization without approval.
-- India-first defaults, but avoid hardcoding assumptions that prevent internationalization.
+## 3. Product principles
 
-## 3. Approved product decisions
+1. **One job, one record.** Proposal, contract, invoice, payment, activity share one job.
+2. **Money correctness before visuals.** Integer paise, immutable issued invoices, explicit tax splits, idempotent payment writes.
+3. **Client handoff over internal complexity.** Mobile client link beats another internal dashboard.
+4. **UPI first.** UPI, cards, netbanking supported; no pooled settlement until licensed and proven.
+5. **GST native, not cosmetic.** GSTIN, HSN/SAC, CGST/SGST/IGST, place of supply, sequential invoice series.
+6. **Consent-aware messaging.** WhatsApp opt-in, template category, STOP, delivery audit.
+7. **Automation after data.** Five fixed recipes before visual workflow builder.
+8. **Free tools earn trust; paid automation earns revenue.**
+9. **No fake success.** Empty, loading, error, and disabled states explain what to do next.
+10. **India-first without hardcoding.** INR/paise and GST defaults, but currency, tax, locale, and messaging adapters remain replaceable.
 
-- Product working name: Scout.
-- Tagline: “Know your money.”
-- Android-first.
-- Mandatory sign-up/login. No guest mode.
-- Approved authentication methods: email/password and Google sign-in.
-- Users can find people using unique usernames.
-- Friend relationships never grant blanket access to financial records.
-- Detected transactions begin pending and require user review.
-- Pending and ignored detections do not affect confirmed financial totals.
-- Manual entries may be confirmed immediately because the user created them.
-- Transaction confirmation and social sharing are separate actions.
-- Dark, minimal, premium editorial UI based on the supplied 15-screen reference.
-- Recreate reference screens with real native components, not screenshot backgrounds.
+## 4. Initial segment
 
-## 4. Intended users and launch scope
+**Independent B2B consultants and 1–5 person service studios in Indian metros.**
 
-Initial product context is India-first, with INR as the proposed default currency and Android as the first supported platform. Keep money, dates, locale, currency formatting, and text ready for additional countries.
+Profile:
 
-Do not assume a specific age group, financial institution, bank integration, or payment provider until approved.
+- 5–30 active clients per month.
+- Engagement value ₹25,000–₹2,00,000.
+- Quotes, scope, engagement terms, invoices, and follow-ups spread across Gmail, WhatsApp, Sheets, and one accounting app.
+- Owner handles sales, delivery, and collections.
+- Team has no dedicated operations manager.
+- Turnover usually below e-invoice threshold, but B2B clients may require GSTIN on invoices.
 
-### First usable release
+Out of initial scope: restaurants, e-commerce sellers, clinics, legal practices, large agencies, marketplaces, lending, payroll, full accounting.
 
-The first release should prove that a user can:
-1. Create an account and securely sign in.
-2. Complete basic profile setup.
-3. Create and manage manually tracked financial accounts.
-4. Add income, expenses, and transfers.
-5. Understand confirmed balances and activity.
-6. Create and monitor a basic budget.
-7. Export their own data.
-8. Understand and control privacy settings.
+## 5. Competitive wedge
 
-Transaction detection/import and social publishing are later phases because they add permission, privacy, abuse, and data-quality risks.
+HoneyBook wins by integrating branded smart files, portal, scheduling, payments, finance, messaging, and automations. India gap:
 
-## 5. Product modules
+1. WhatsApp-native lead and payment lifecycle.
+2. GST and UPI as default, not plugin.
+3. Client handoff designed for mobile clients.
+4. Setup under 30 minutes.
+5. Price around ₹999/month, not US SaaS pricing.
+6. No full accounting rebuild; integrate Zoho Books/Tally.
+7. Local templates and WhatsApp support.
+
+Ritten first slice owns this wedge end-to-end. It does not attempt HoneyBook's finance marketplace, lending, templates marketplace, AI assistant, or broad automation builder.
+
+## 6. First usable release
+
+User can:
+
+1. Create account and sign in.
+2. Create business profile with GSTIN, logo, and brand colour.
+3. Add client with phone, email, optional GSTIN.
+4. Add service and price catalogue.
+5. Create job with stage, service, and value.
+6. Create branded proposal with line items and GST.
+7. Send proposal via email/WhatsApp deep link.
+8. Record client acceptance.
+9. Issue GST invoice with sequential invoice number.
+10. Generate UPI/payment request.
+11. Mark payment received; reconcile partial/full payment.
+12. Send automated invoice/payment reminders.
+13. View outstanding, collected, overdue, and tax summary.
+14. Export own data and delete account.
+
+## 7. Product modules
 
 ### Foundation
 - Authentication and account lifecycle.
-- Profile and unique username.
-- Onboarding.
+- Business profile, branding, GST profile.
+- Team roles: owner, admin, collaborator, bookkeeper.
 - Navigation and route guards.
 - Design system and reusable components.
-- Local database, migrations, and account isolation.
-- Settings, error handling, accessibility, and telemetry boundaries.
+- Local SQLite persistence and migrations.
+- Settings, error handling, accessibility, telemetry boundaries.
 
-### Personal finance
-- Accounts and opening balances.
-- Categories.
-- Income, expense, and transfer records.
-- Activity list, details, search, filters, editing.
-- Confirmed balance calculations.
-- Budgets and basic insights.
-- Data export and account deletion.
+### CRM and pipeline
+- Contacts, tags, lead source, notes.
+- Inquiry/lead lifecycle.
+- Pipeline stages; one default pipeline initially.
+- Kanban/list views.
+- Import from CSV/Sheets.
+- AI lead enrichment later; never in first slice.
 
-### Transaction review
-- Detection/import adapter only after an approved source is selected.
-- Pending review queue.
-- Review, edit, confirm, ignore, restore, report, and duplicate handling.
-- On-device handling of any sensitive source content.
-- No background detection or sensitive permission requests before approval.
+### Jobs and workspace
+- Job/client engagement record.
+- Project type/service.
+- Participants and team assignment.
+- Tasks, notes, files, conversations, activity.
+- Client portal link and permissions.
 
-### Savings and recurring
-- Savings goals and contributions.
-- Recurring schedules and reminders.
-- Forecasts remain clearly forecasts; they never become confirmed transactions automatically.
-- Schedule these after the private finance core unless owner reprioritizes.
+### Client documents
+- Proposal template and versions.
+- Contract template and typed acceptance initially.
+- Questions/questionnaire blocks.
+- Service selection.
+- One branded client link combining selected blocks.
+- State tracking: draft, sent, viewed, accepted, completed, expired.
 
-### Social
-- Profile discovery by username.
-- Friend requests and management.
-- Block/report and abuse prevention.
-- User-authored posts.
-- Optional, explicit purchase or milestone sharing.
-- Feed, post details, reactions and comments only after moderation and privacy requirements are ready.
+### Invoicing and GST
+- Invoice series per company and financial year.
+- Invoice line items, discount, tax rate, tax split, place of supply.
+- Credit/debit notes.
+- PDF generation.
+- HSN/SAC catalogue.
+- E-invoice IRN/QR through certified GSP later.
+- Tax summary and accounting export.
+
+### Payments
+- Razorpay Payment Link/Checkout integration.
+- UPI intent/QR request.
+- Manual reconciliation.
+- Partial payments and allocations.
+- Refund and dispute states.
+- Customer-hosted gateway only; no pooled funds initially.
+
+### Scheduling
+- Availability rules.
+- Session types.
+- Public booking page.
+- Google Calendar sync.
+- Timezone correctness.
+- Meeting links optional.
+
+### Messaging and automations
+- Email transactional templates.
+- WhatsApp opt-in ledger.
+- WhatsApp utility templates and delivery status.
+- Inbox/activity.
+- Five fixed recipes:
+  1. Proposal sent.
+  2. Invoice sent.
+  3. Invoice overdue.
+  4. Payment received.
+  5. Session reminder.
+- Approval step for reminders requiring review.
+
+### Finance and reporting
+- Outstanding/paid/overdue dashboard.
+- Tax summary.
+- Project/job margin when costs enter later.
+- Zoho Books/Tally export/integration.
+- No full ledger in Ritten.
 
 ### Platform and account
 - Notifications and safe previews.
-- Privacy/security controls.
-- Appearance and currency.
-- Help/support, legal pages, export, sign-out, deletion.
-- Offline, loading, empty, error, and session-expired states.
+- Privacy, consent, sessions.
+- Currency/tax/locale settings.
+- Data export, account deletion, retention.
+- Help, feedback, legal pages.
+- Offline, loading, empty, error, session-expired states.
 
-## 6. Navigation baseline
+## 8. Navigation baseline
 
-The supplied visual reference shows five bottom destinations: Home, Activity, Social, Budgets, Profile.
+Authenticated desktop/web shell:
 
-Use that as the visual baseline. The final information architecture may expose Settings, Account, Support, and other pages from Profile. Do not add a sixth tab or remove a documented destination without recording the decision.
+- **Home** — today’s priorities, money due, recent activity.
+- **Clients** — contacts, inquiries, pipeline.
+- **Jobs** — engagements and client workspaces.
+- **Calendar**
+- **More** — templates, automations, integrations, settings, support.
 
-## 7. Delivery phases
+Client-facing link is separate, responsive, mobile-first, and never exposes internal navigation.
 
-### Phase 0 — Repository and requirements audit
-- Inspect current scaffold, dependencies, scripts, workflows, and docs.
-- Fix contradictions in documentation.
-- Establish decision log, architecture boundaries, backlog, and agent workflow.
-- Run existing checks and report actual baseline failures.
-- No new backend infrastructure.
+## 9. Delivery phases
 
-**Exit:** repo state understood, docs consistent, baseline checks recorded.
+### Phase 0 — Repository and requirements pivot
+- Audit inherited Scout repository and existing cloud accounts.
+- Replace product documents while preserving valid technical constraints.
+- Define Ritten domain model, navigation, API contracts, threat model.
+- Establish backlog, decision register, progress log.
+- Move or reuse code only where domain still fits.
 
-### Phase 1 — Technical foundation
-- Confirm Expo/React Native compatibility and supported Android build path.
-- Establish design tokens, typography, icon strategy, shared primitives.
-- Establish typed route structure, protected route shell, error boundaries.
-- Establish local SQLite adapter, migration framework, repositories, and tests.
-- Establish domain types and integer-paise money utilities.
-- Add test and CI coverage.
+**Exit:** repository understood; docs consistent; no personal-finance/product contradiction; baseline checks recorded.
 
-**Exit:** app builds, route shell works, local persistence is tested, core design primitives are reusable.
+### Phase 1 — Client management foundation
+- Rename app/package/identity from Scout to Ritten.
+- Remove or quarantine personal-finance-only screens and domain code.
+- Add business profile, contacts, pipeline, jobs, services.
+- Extend SQLite migrations additively.
+- Add tests for ownership, money, GST, state transitions.
 
-### Phase 2 — Authentication and onboarding
-- Implement email/password and Google UI.
-- Choose provider only after a documented comparison and owner approval.
-- Implement secure native session handling through an adapter.
-- Sign-up, login, verification, recovery, logout, account lifecycle.
-- Profile, username, currency, privacy introduction, onboarding completion.
-- No guest route.
+**Exit:** app builds; authenticated user can manage business, contact, job; isolation tested.
 
-**Exit:** protected route behavior and account isolation pass tests.
+### Phase 2 — Client documents and GST invoices
+- Proposal templates and versions.
+- Client link.
+- Acceptance.
+- GST invoice and PDF.
+- Sequential invoice series.
+- Tax summary.
 
-### Phase 3 — Private finance foundation
-- Accounts and opening balances.
-- Categories and transaction domain.
-- Manual expense, income, transfer.
-- Activity list, details, edit, search, filters.
-- Balance and period aggregation rules.
-- Budget creation and progress.
-- Export and deletion foundations.
+**Exit:** user creates branded proposal and valid GST invoice; client can open and accept on mobile.
 
-**Exit:** finance calculations, persistence, migrations, and data isolation are tested.
+### Phase 3 — Payments and follow-up
+- Razorpay links and webhooks.
+- Manual UPI reconciliation.
+- Payment allocations.
+- Consent-aware WhatsApp/email reminders.
+- Five fixed automations.
+- Home money dashboard and outstanding reports.
 
-### Phase 4 — Transaction review
-- Select and approve exactly one first detection/import source.
-- Build adapter boundary and permission explanation.
-- Implement pending review, edit-before-confirm, confirm, ignore, restore, duplicate handling.
-- Verify pending/ignored records never affect confirmed aggregates.
-- Keep raw SMS/notification content on-device if such ingestion is ever approved.
+**Exit:** complete quote-to-paid flow works in pilot; webhook replay and duplicate writes safe.
 
-**Exit:** user can understand and control every detected record; no sensitive permission without approval.
+### Phase 4 — Scheduling and integrations
+- Calendar/session types.
+- Google Calendar.
+- Tally/Zoho export.
+- Import and migration helpers.
 
-### Phase 5 — Social foundation
-- Profiles, username search, friend requests.
-- Friend management, block/report.
-- Privacy rules and server authorization.
-- Abuse limits and moderation operations.
+### Phase 5 — Public API and automation builder
+- Scoped OAuth API.
+- Signed webhooks.
+- Visual workflow builder only after fixed recipe demand.
 
-**Exit:** users cannot access another user's private financial data through friendship or guessed identifiers.
+### Phase 6 — Release readiness
+- Security, privacy, accessibility, performance.
+- Restore/recovery, rate limits, abuse controls.
+- Production config, domain, monitoring, legal pages.
+- Release checklist.
 
-### Phase 6 — Sharing and social feed
-- Create post and preview.
-- Explicit audience selection.
-- Explicit field-level financial sharing.
-- Feed, post detail, reactions/comments after moderation controls.
-- Revocation and audit trail.
-- No auto-publishing.
+## 10. Architecture baseline
 
-**Exit:** end-to-end sharing tests prove no data beyond the selected fields/audience is exposed.
+Retain from Scout:
 
-### Phase 7 — Completion and release readiness
-- Savings goals and recurring features if validated.
-- Notifications and safe previews.
-- Support/legal/settings completeness.
-- Accessibility, performance, security, recovery, offline/sync testing.
-- Privacy disclosure and store-readiness review.
-- Release build and documented limitations.
+- Android-first Expo/React Native/TypeScript.
+- Mandatory Supabase Auth identity.
+- Local-first SQLite device source of truth for local actions.
+- Cloudflare-only backend ecosystem.
+- Integer minor units for money.
+- GitHub Actions CI and Android APK workflow.
+- Strict TypeScript, Vitest, synthetic fixtures.
 
-**Exit:** release checklist passes; unresolved issues are visible and accepted, not hidden.
+Change:
 
-## 8. Definition of done
+- Product domain: contacts, inquiries, jobs, documents, invoices, payments, bookings.
+- Business/company tenancy replaces personal-account finance tenancy.
+- Tax engine adds GST line-item validation.
+- Client-safe projections replace direct shared-record exposure.
+- Cloudflare Workers API becomes primary remote source of truth for client workflows; local SQLite becomes offline cache/outbox, not final truth for shared client data.
 
-A task is done only when:
-- Requirements and acceptance criteria are satisfied.
-- Implementation follows existing architecture and design conventions.
-- No unrelated behavior is changed.
-- Typecheck, lint, relevant tests, and formatting checks have been run.
-- UI changes have Android screenshots and visual comparison where applicable.
-- Error, loading, empty, disabled, and offline states are handled where relevant.
-- Accessibility and privacy implications are checked.
-- Documentation and decision log are updated when behavior or architecture changes.
-- The agent reports exact files changed, commands run, results, and remaining issues.
+## 11. Definition of done
 
-“Code written” is not “done.” A green CI badge is not proof that the feature is correct.
+Task done only when:
 
-## 9. Non-goals and prohibited shortcuts
+- Requirements and acceptance criteria satisfied.
+- Implementation follows architecture and design conventions.
+- No unrelated behavior changed.
+- Typecheck, lint, relevant tests, formatting run.
+- UI changes have screenshots and comparison where applicable.
+- Error, loading, empty, disabled, and offline states handled.
+- Accessibility and privacy implications checked.
+- Docs, decision register, backlog, progress updated.
+- Exact commands/results and remaining issues reported.
+
+“Code written” is not “done.”
+
+## 12. Non-goals and prohibited shortcuts
 
 Until explicitly approved, do not:
-- Connect real bank accounts or payment rails.
-- Read SMS or notifications.
-- Upload raw financial messages.
-- Add subscriptions, ads, premium tiers, or payment processing.
-- Add lending, investing, trading, or financial advice features.
-- Add contact-book uploads or invasive friend suggestions.
-- Auto-share transactions or balances.
-- Implement public financial profiles.
-- Add a second backend ecosystem.
-- Replace SQLite as local source of truth.
-- Use floating-point arithmetic for money.
-- Use screenshot images as UI.
-- Hardcode production sample balances or transactions.
-- Claim security, compliance, or pixel-perfect status without evidence.
 
-## 10. Owner approval gates
+- Copy HoneyBook code, brand, protected assets, copy, or visual trade dress.
+- Build full accounting ledger, payroll, lending, marketplace, insurance, or investment.
+- Pool or custody customer funds.
+- Send WhatsApp marketing by default.
+- Request WhatsApp opt-in without recording consent.
+- Issue e-invoice IRN without certified GSP path.
+- Treat proposal as legally binding without reviewed templates.
+- Build public API, workflow builder, native app, or multi-company support before core flow retains.
+- Use floating-point money.
+- Present synthetic/demo data as live.
+- Use production customer data during development.
+- Claim legal, tax, security, production, or pixel-perfect status without evidence.
 
-Ask the owner only when a decision is material, hard to reverse, affects privacy/security, changes architecture/data ownership, incurs cost, or changes the product promise.
+## 13. Owner approval gates
 
-Examples:
-- Authentication provider and Google OAuth configuration.
-- Exact Cloudflare services and remote sync design.
-- Financial data detection source and Android permissions.
-- Legal age policy and launch jurisdictions.
-- Friend relationship semantics and financial sharing scopes.
-- Destructive migrations, data deletion/retention, and production rollout.
+Ask only when decision is material, hard to reverse, affects privacy/security, changes architecture/data ownership, incurs cost, changes product promise, or is destructive:
 
-For routine reversible implementation choices, choose the simplest option consistent with the repo, document the choice, and continue.
+- Supabase production OAuth/email config.
+- Exact Cloudflare services and hosted data layout.
+- Razorpay account and live payment activation.
+- WhatsApp Business account, BSP, templates, and spend.
+- Certified GSP/e-invoice provider.
+- Legal templates and tax practitioner review.
+- Domain purchase and production release.
+- Data retention/deletion policy.
+- Paid plan pricing and refund terms.
+- Additional vendor (email, SMS, analytics, error tracking, AI).
 
-## 11. Agent's default operating behavior
+Routine reversible implementation choices made independently and recorded.
 
-- Work from the ordered backlog.
-- Pick the next unblocked task; do not ask the owner what to do next.
-- Read the relevant requirements before coding.
+## 14. Agent default behavior
+
+- Work from ordered backlog.
+- Pick first unblocked task; do not ask owner what to do next.
+- Read relevant requirements before coding.
 - Make small, coherent commits.
-- Keep the project buildable at each milestone.
-- Update task status and progress notes after each task.
-- Do not start later phases while prerequisites are incomplete.
-- If blocked by an owner decision, record the exact decision needed and continue independent tasks.
-- Never fabricate successful test results, backend behavior, or visual comparisons.
+- Keep main buildable.
+- Update task status and progress after each task.
+- Never fabricate test, backend, visual, legal, or deployment results.

@@ -1,94 +1,92 @@
-# Scout coding-agent instructions
+# Ritten coding-agent instructions
 
 ## Mandatory startup reading
 
-At the beginning of every session, read these files in order:
+Every session, read in order:
 
-1. docs/MASTER_PLAN.md — product vision, scope, phases, non-goals, acceptance rules.
-2. docs/DECISIONS.md — accepted decisions and open approval gates.
-3. docs/EXECUTION_BACKLOG.md — ordered tasks; continue the first unblocked task.
-4. docs/PROGRESS.md — previous work and exact next action.
-5. docs/AGENT_WORKFLOW.md — session, implementation, testing, and reporting process.
-6. README.md — repository overview.
-7. Relevant detailed specifications before changing that area: PRODUCT_SPEC, PRIVACY_MODEL, ARCHITECTURE, DESIGN_SYSTEM, UI_REFERENCE_SPEC, the matching file in docs/screens/, and BUILD_PLAN.
+1. `docs/MASTER_PLAN.md`
+2. `docs/DECISIONS.md`
+3. `docs/EXECUTION_BACKLOG.md`
+4. `docs/PROGRESS.md`
+5. `docs/AGENT_WORKFLOW.md`
+6. `README.md`
+7. Relevant detailed specs before changing that area.
 
-Do not ask the owner what to do next when the backlog contains an unblocked task. Do not ask the owner to repeat decisions already recorded.
+Do not ask owner what to do next when backlog contains unblocked task.
 
 ## Project rules
 
-- Scout is an India-first, international-ready, free/open-source personal-finance app with a social layer.
-- Android-first. Current mobile stack is Expo / React Native / TypeScript.
-- Authentication is mandatory. No guest mode.
-- Approved sign-in methods: email/password and Google. Supabase Auth Free is selected for identity only; production configuration and limit/security verification remain required.
-- Local-first: SQLite is the device source of truth.
-- Cloudflare is the only approved backend ecosystem. Specific Cloudflare services and sync design remain open.
-- Raw SMS/notification text must never leave the device. Sensitive ingestion itself is not approved until separately decided.
-- Money uses integer minor units; INR uses paise. Never use floating-point money arithmetic.
-- Detected transactions begin pending and require user review. Pending/ignored items never affect confirmed totals.
-- Manual transactions may be confirmed immediately because the user explicitly created them.
-- Transaction confirmation never implies social-sharing consent.
-- Friendship never grants blanket access to financial records.
-- Financial sharing must be explicit, scoped, previewed, revocable, and authorized.
-- Use synthetic financial data only. Never commit real statements, messages, credentials, tokens, or personal financial records.
-- TypeScript strict mode. Add tests for business rules and security boundaries.
-- Follow docs/UI_REFERENCE_SPEC.md for all UI. Recreate real components; never use screenshots as the app UI.
+- Ritten is clean-room, India-first client operations platform for independent consultants and service studios.
+- Initial vertical slice: lead → proposal → GST invoice → UPI request → follow-up.
+- Never copy HoneyBook source code, trademarks, protected assets, copy, or visual trade dress.
+- Android-first. Expo / React Native / TypeScript.
+- Mandatory authentication. No guest mode for internal data.
+- Supabase Auth identity only. Business data hosted under approved Cloudflare architecture.
+- Exact hosted-data split remains owner-gated.
+- Cloudflare is backend ecosystem.
+- Integer minor units for money; INR uses paise. Never floating-point money arithmetic.
+- GST-native invoices: GSTIN, HSN/SAC, taxable value, CGST/SGST/IGST, place of supply, sequential invoice series.
+- UPI-first payments. No pooled funds/custody initially.
+- WhatsApp consent required and auditable. Utility category default.
+- Five fixed automation recipes before visual workflow builder.
+- No full accounting/payroll/lending/marketplace scope in first release.
+- Client links scoped, expiring, revocable, audited.
+- Server authorization required. Route guards are UX, not security.
+- Use synthetic fixtures only. Never commit real client/payment/WhatsApp data.
+- Strict TypeScript. Tests for business rules, money, GST, state transitions, security boundaries.
 
 ## Autonomy
 
-Choose the next unblocked task from docs/EXECUTION_BACKLOG.md. Make routine, reversible implementation decisions independently and record meaningful choices. Keep changes small and the app buildable.
+Choose next unblocked backlog task. Make routine reversible decisions independently and record meaningful choices. Keep changes small and buildable.
 
-Ask the owner only for decisions listed as approval gates in docs/DECISIONS.md or for a new material decision affecting privacy, security, architecture, recurring cost, product scope, legal exposure, or destructive operations. When blocked, record the decision and continue independent work.
+Ask owner only for decisions in `docs/DECISIONS.md` or new material decision affecting privacy, security, architecture, recurring cost, product scope, legal exposure, or destructive operations. When blocked, record decision and continue independent work.
 
 ## Architecture guardrails
 
-- Do not replace SQLite as local source of truth.
-- Do not add a backend outside Cloudflare.
-- Do not choose an auth provider, Cloudflare service, sync conflict policy, or sensitive data source without approval.
+- Do not add backend ecosystem outside Cloudflare.
+- Do not build custom auth/password storage.
+- Do not decide hosted-data split without owner approval.
+- Do not activate live payment/WhatsApp/e-invoice providers without owner approval.
 - Keep provider-specific code behind adapters.
-- Keep domain logic independent of React Native and vendor SDKs.
-- No production auth may be faked with a mock implementation.
-- Server authorization is required for remote protected resources; route guards alone are not security.
-- No destructive migration or irreversible deletion without explicit approval.
+- Keep domain logic independent from React Native/vendor SDKs.
+- No production auth may be faked with mock implementation.
+- Server authorization on every protected resource.
+- No destructive migration/irreversible deletion without explicit approval.
+- Do not issue legal e-invoice IRN without certified path.
+- Do not make legal e-signature claims without reviewed provider/templates.
 
 ## UI guardrails
 
-- Read docs/UI_REFERENCE_SPEC.md, docs/DESIGN_SYSTEM.md, and docs/screens/README.md before UI work.
-- Before implementing or modifying a reference screen, read its matching numbered specification in docs/screens/ (01–15). Treat its control-by-control behavior, state handling, privacy constraints, and acceptance checklist as mandatory.
-- Follow the 15-screen reference as the visual target.
-- Use the approved dark, minimal, monochrome visual language. Functional status colors are allowed only to communicate meaning.
-- Do not introduce decorative green/indigo brand accents, gradients, neon, glassmorphism, or generic template dashboards.
-- Implement accessible, reusable React Native components.
-- Respect Android system bars, safe areas, keyboard behavior, font scaling, and navigation.
-- Capture Android screenshots and compare against the reference before calling visual work complete.
-- Never claim pixel-perfect without actual viewport-matched comparison.
+- Read `docs/UI_REFERENCE_SPEC.md` and `docs/DESIGN_SYSTEM.md` before UI work.
+- If Ritten-specific reference does not yet exist, follow written screen contracts and temporary Ritten design tokens; never reuse HoneyBook visual treatment.
+- Implement real accessible components. Never use screenshots as app UI.
+- Every visible control has real behavior or explicit unavailable/development state.
+- Responsive down to mobile; visible keyboard focus; reduced motion respected.
+- Capture screenshots and compare when reference exists. Never claim pixel-perfect without actual comparison.
 
 ## Verification and reporting
 
-For every task:
-1. Inspect existing code and tests.
-2. Implement the smallest coherent change.
+Every task:
+
+1. Inspect existing code/tests.
+2. Implement smallest coherent change.
 3. Add/update tests.
 4. Run relevant checks.
 5. Update backlog and progress.
-6. Commit focused changes where repository workflow permits.
-7. Report files changed, commands run, exact results, and remaining issues.
+6. Commit focused changes.
+7. Report files, commands, exact results, remaining issues.
 
-Never claim tests, builds, security reviews, or visual comparisons passed unless actually performed.
+Never claim tests/builds/security/visual comparison passed unless actually performed.
 
 ## Stop conditions
 
-Stop only the affected task and record an owner decision when:
-- Auth provider or production OAuth must be selected.
-- A specific Cloudflare product/service or paid vendor must be selected.
-- SMS, notification, contacts, location, or bank permissions are being introduced.
-- Real bank/payment integrations or real financial data are involved.
-- Privacy defaults or financial-sharing scope would change.
-- Legal age/jurisdiction decisions are needed.
-- A destructive migration, irreversible deletion, or production release is proposed.
+Stop only affected task and record owner decision when:
+
+- Hosted database/Cloudflare split or production release proposed.
+- Live Razorpay/WhatsApp/GSP integration involved.
+- Production OAuth/email config required.
+- Legal templates, tax claims, age/jurisdiction decisions needed.
+- Destructive migration/data deletion/retention policy proposed.
+- New recurring vendor/cost introduced.
 
 Continue unrelated unblocked tasks.
-## Mandatory visual reference fidelity
-
-Before any UI implementation or UI change, read `docs/UI_REFERENCE_SPEC.md` and `docs/DESIGN_SYSTEM.md`. The owner explicitly requires the supplied 15-screen reference to be reproduced control-by-control and pixel-by-pixel as closely as Android permits: exact visual hierarchy, copy, colours, cap heights, spacing, margins, radii, borders, alignment, iconography, chart geometry and screen composition. This is an implementation contract, not inspiration.
-
-Do not redesign, simplify, add decorative elements, substitute generic templates, or claim pixel-perfect completion without per-screen screenshot comparison against the canonical 1434 × 1536 reference. Preserve the source image at `docs/reference/scout-15-screen-reference.png`. If it is absent, stop image-based visual sign-off and ask the owner to add the original PNG; never fabricate a replacement. Android-native system bars are the only explicit platform adaptation; do not use fake iOS chrome.
