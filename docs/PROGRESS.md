@@ -13,7 +13,7 @@
 
 ### Exact next task
 
-Continue **P0-05**: rename package/app identifiers, remove personal-finance UI/domain, then add Ritten company/contact/job domain test-first.
+**P1-12 Import:** contacts/services CSV import with preview and validation.
 
 ## 2026-12-06 — P0-01..P0-03 pivot and plan
 
@@ -42,7 +42,7 @@ Continue **P0-05**: rename package/app identifiers, remove personal-finance UI/d
 
 ### Exact next task
 
-**P0-04:** audit inherited `levilyf/scout` repository, classify reusable modules, write `docs/MIGRATION_MAP.md`, then import foundation preserving Git history.
+**P1-12 Import:** contacts/services CSV import with preview and validation.
 
 ## Blockers
 

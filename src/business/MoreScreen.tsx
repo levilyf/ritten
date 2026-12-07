@@ -1,4 +1,5 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ImportScreen } from './ImportScreen';
 import { colors, radii, spacing, typography } from '../design/tokens';
 import { AppIcon } from '../ui/Icon';
 import { Screen } from '../ui/primitives';
@@ -11,6 +12,9 @@ export function MoreScreen({ onOpenAccount, onOpenSupport }: { onOpenAccount?: (
         <View style={styles.group}>
           <Pressable accessibilityRole="button" onPress={onOpenAccount} style={styles.row}><AppIcon name="settings" size={19} color={colors.secondaryText} /><Text style={styles.label}>Business settings</Text><AppIcon name="chevron-right" size={18} color={colors.mutedText} /></Pressable>
           <Pressable accessibilityRole="button" onPress={onOpenSupport} style={styles.row}><AppIcon name="help-circle" size={19} color={colors.secondaryText} /><Text style={styles.label}>Help and support</Text><AppIcon name="chevron-right" size={18} color={colors.mutedText} /></Pressable>
+        </View>
+        <View style={styles.group}>
+          <Pressable accessibilityRole="button" onPress={() => {}} style={styles.row}><AppIcon name="download" size={19} color={colors.secondaryText} /><Text style={styles.label}>Import contacts / services</Text><AppIcon name="chevron-right" size={18} color={colors.mutedText} /></Pressable>
         </View>
       </ScrollView>
     </Screen>
