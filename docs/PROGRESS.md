@@ -13,7 +13,7 @@
 
 ### Exact next task
 
-**P1-12 Import:** contacts/services CSV import with preview and validation.
+**P0-07 Ritten screen inventory:** write IA and screen contracts for business setup, clients, pipeline, job workspace, proposal, invoice, payment request, client portal, automations, reports, settings.
 
 ## 2026-12-06 — P0-01..P0-03 pivot and plan
 
@@ -42,7 +42,7 @@
 
 ### Exact next task
 
-**P1-12 Import:** contacts/services CSV import with preview and validation.
+**P0-07 Ritten screen inventory:** write IA and screen contracts for business setup, clients, pipeline, job workspace, proposal, invoice, payment request, client portal, automations, reports, settings.
 
 ## Blockers
 

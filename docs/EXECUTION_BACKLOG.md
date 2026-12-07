@@ -45,7 +45,7 @@ Persistent ordered queue. Pick first unblocked task. Update after every task wit
 - [ ] **P1-09 Pipeline:** inquiry list/stages, convert inquiry to job.
 - [ ] **P1-10 Services:** catalogue, tax rate, HSN/SAC, deposit.
 - [ ] **P1-11 Jobs:** list/detail/create/edit, stage, owner, client-visible fields.
-- [ ] **P1-12 Import:** contacts/services CSV import with preview and validation.
+- [x] **P1-12 Import:** contacts/services CSV import with preview and validation. Added ImportScreen with mode toggle, CSV parsing, validation preview, and import execution for contacts and services.
 
 **Phase 1 exit:** authenticated user can configure business, client, inquiry, service, job; isolation and business rules tested.
 
@@ -113,7 +113,9 @@ Persistent ordered queue. Pick first unblocked task. Update after every task wit
 
 ## Current next task
 
-**P1-12 Import:** contacts/services CSV import with preview and validation.
+**P0-07 Ritten screen inventory:** write IA and screen contracts for business setup, clients, pipeline, job workspace, proposal, invoice, payment request, client portal, automations, reports, settings.
+- [ ] **P0-08 Design direction:** define Ritten visual identity independent of HoneyBook. Temporary tokens allowed; no copy of HoneyBook trade dress.
+- [ ] **P0-09 CI baseline:** install, typecheck, lint, tests, format, Expo doctor, Android debug build on imported foundation.
 
 - [ ] **P2-01 Document template schema:** proposal/contract blocks, versioning, branding, client visibility.
 - [ ] **P2-02 Proposal builder:** line items, discount, scope, terms, validity, tax.
